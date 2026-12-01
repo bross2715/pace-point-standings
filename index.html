@@ -3502,7 +3502,7 @@ var CURSH=null, NAV={idx:0,max:0,busy:false,key:null};
   bar.querySelector('[data-nv="f"]').addEventListener('click',function(){history.forward();});
   NAV.init=function(h0){
     NAV.idx=0;NAV.max=0;
-    if(h0&&h0.length>2) apply(h0);
+    if(h0&&h0.length>2){ /* always open on the newest race: a saved link or an app update must never pin an older race */ var _q=h0.replace(/^#/,'').split('/').filter(function(x){return x!=='';}); if(_q.length>1&&/^\d+$/.test(_q[1])) _q[1]=String(D.races.length); apply('#/'+_q.join('/')); }
     NAV.key=keyOf();
     try{history.replaceState({i:0},'','#'+NAV.key);}catch(e){}
     arrows();
@@ -3672,7 +3672,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261201031743',last=0,busy=false;
+  var B='20261201032717',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
