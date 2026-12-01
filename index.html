@@ -2580,12 +2580,41 @@ function leaders(){
    ['Best Average Start',function(x){return Math.round(x.avgQ*10)/10;},function(x){return x.qn>0;},function(v){return v.toFixed(1);},true]
   ];
   if(LED_ON){defs.push(['Laps Led',function(x){return x.ledTot;},function(x){return x.ledTot>0;},id],['Most Laps Led',function(x){return x.ledMost;},function(x){return x.ledMost>0;},id]);}
+  function comebackBoard(){
+    /* biggest single-race comebacks in the league: worst stage running spot minus finish, races with full stage data only */
+    var rows=[];
+    for(var i=0;i<R;i++){
+      var r=D.races[i]; if(!r||!r.stages||!r.stages.length) continue;
+      var F=r.field||D.fieldSize;
+      if(!r.stages.every(function(s){return s.length>=Math.min(15,F);})) continue;
+      Object.keys(r.fin).forEach(function(c){
+        var f=r.fin[c]; if(!(f>0)) return;
+        if(!r.stages.every(function(s){return s.length>=F||s.indexOf(c)>=0;})) return;
+        var ps=[]; r.stages.forEach(function(s){var p=s.indexOf(c)+1; if(p>0) ps.push(p);});
+        if(!ps.length) return;
+        var w=Math.max.apply(null,ps), b=w-f;
+        if(b>0) rows.push({c:c,i:i,b:b,w:w,f:f});
+      });
+    }
+    rows.sort(function(p,q){return (q.b-p.b)||(p.f-q.f)||(q.i-p.i);});
+    rows=rows.slice(0,15);
+    if(!rows.length) return '<div class="empty">No data yet.</div>';
+    var prev=null,rk=0,out='';
+    rows.forEach(function(x,k){
+      if(x.b!==prev){rk=k+1;prev=x.b;}
+      var d=byCar[x.c]||{};
+      out+='<div class="lr" data-car="'+esc(x.c)+'"><div class="rk">'+rk+'</div>'+chip(x.c,'sm')+'<div><div class="n1">'+esc(dispName(d))+team(d)+'</div><div class="n2">'+esc(trackOf(x.i))+' &middot; P'+x.w+' to P'+x.f+'</div></div><div class="v">+'+x.b+'</div></div>';
+    });
+    return out;
+  }
   var h='';
   var ttOpen=!!st.lx['ttsec'];
   h+='<div class="lcard ttfold"><div class="ttfh" data-lx="ttsec"><h3>Track Type Rankings</h3><span>'+(ttOpen?'Close &#9650;':'Open &#9660;')+'</span></div>'+(ttOpen?'':'<div class="ttn" style="margin:4px 0 0">Tap to see how everyone runs on each kind of track.</div>')+'</div>';
   if(ttOpen) h+=trackTypeSection().replace('<h3>Track Type Rankings</h3>','');
   var DN={'Podiums':'Top three finishes. The small numbers under the total are 1st, 2nd and 3rd place finishes.','Spots Gained From Start':'Starting spot minus finishing spot, averaged over races. Only start versus finish, not how the race ran in between.'};
-  defs.forEach(function(d){h+='<div class="lcard"><h3>'+d[0]+'</h3>'+(DN[d[0]]?'<div class="ttn" style="margin:2px 0 6px">'+DN[d[0]]+'</div>':'')+top(d[1],d[2],d[3],d[4],d[0],d[5]||function(){return true;})+'</div>';});
+  defs.forEach(function(d){
+    if(d[0]==='Best Comeback'){h+='<div class="lcard"><h3>Biggest Comebacks</h3><div class="ttn" style="margin:2px 0 6px">The biggest single race comebacks in the league. Worst running spot at the end of a stage, minus where the driver finished. Top 15 races, ties go to the better finish, then the more recent race.</div>'+comebackBoard()+'</div>';return;}
+    h+='<div class="lcard"><h3>'+d[0]+'</h3>'+(DN[d[0]]?'<div class="ttn" style="margin:2px 0 6px">'+DN[d[0]]+'</div>':'')+top(d[1],d[2],d[3],d[4],d[0],d[5]||function(){return true;})+'</div>';});
   return h;
 }
 function rankIdx(L,val,hi){
@@ -3677,7 +3706,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261201044336',last=0,busy=false;
+  var B='20261201062214',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
