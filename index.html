@@ -542,6 +542,15 @@ header{background:radial-gradient(ellipse 60% 140% at 12% 0%,rgba(225,29,46,.22)
 .ahact .p{background:#b5223a;color:#fff}.ahact .g{background:#1b1f25;color:#fff;border:1px solid #2a2f36}
 .ahfoot{margin-top:12px;font:500 12px/1.4 'Barlow',sans-serif;color:#7f8791;text-align:center}
 .appfoot{text-align:center;padding:18px 0 4px}
+
+.tb .cw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin:12px 0 4px;padding:18px 12px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(180deg,#0f2216,#0b0f0c)}
+.tb .cw .k,.tb .cwb .k{font-family:var(--hd);font-weight:700;letter-spacing:1.6px;text-transform:uppercase;font-size:12px;color:var(--gold)}
+.tb .cw .nm{font-family:var(--hd);font-weight:800;font-style:italic;font-size:30px;line-height:1.02;text-transform:uppercase}
+.tb .cw .d,.tb .cwb .d{font-size:13px;line-height:1.45;color:#c9ced6}
+.tb .cw .d b,.tb .cwb .d b{color:var(--txt)}
+.tb .cwb{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px}
+.tb .cwb .v{font-family:var(--hd);font-weight:800;font-size:20px;text-transform:uppercase}
+.tb .cwb .v i{font-style:normal;font-weight:600;font-size:12px;color:var(--mut);text-transform:none;margin-left:4px}
 </style>
 <style id="pace-bg">
 /* Background: dark steel gradient with a faint red band. No fine patterns. */
@@ -1669,9 +1678,16 @@ function tbanner(){
   var T=tourney(); if(!T) return '';
   var cur=null; for(var i=0;i<4;i++){ if(T.rounds[i].ms.some(function(m){return m.st==='pending'||m.st==='tbd';})){cur=T.rounds[i];break;} }
   var pnts=function(car){var o=C.standings(D,TD.seedAfter).filter(function(z){return z.car===car;})[0];return o?o.pts:0;};
-  var h='<button class="tb" data-tb="1" aria-label="Open the in-season tournament bracket"><div class="th"><div class="tlg"><img class="lg" src="'+LOGOS.chal+'" style="height:58px;width:auto" alt="PACE In-Season Challenge"></div><div class="go">Bracket &#9654;</div></div>';
+  var h='<button class="tb" data-tb="1" aria-label="Open the in-season tournament bracket"><div class="th"><div class="tlg"><img class="lg" src="'+LOGOS.chal+'" style="height:'+(T.champ?74:58)+'px;width:auto" alt="PACE In-Season Challenge"></div><div class="go">Bracket &#9654;</div></div>';
   if(T.champ){
-    h+='<div class="ts">Champion crowned</div><div class="mu"><div class="s">'+chip(T.champ,'sm')+esc(byCar[T.champ].name)+'</div></div></button>';
+    var fm=T.rounds[3].ms[0], other=fm.w===fm.a?fm.b:fm.a, cn=byCar[T.champ].name, on=other&&byCar[other]?byCar[other].name:null;
+    var sat=on&&((fm.w===fm.a?fm.fb:fm.fa)==null);
+    var desc=esc(cn)+' came in as the #'+T.seed[T.champ]+' seed and took the title in the Final at '+esc(T.rounds[3].track)+'. '+(on?(sat?esc(on)+' had to sit out this race, so '+esc(cn)+' advanced.':esc(on)+' was the other finalist.'):'')+' '+esc(cn)+' earns <b>+'+(TD.payout||[16])[0]+' Chase points</b>'+(on?' and '+esc(on)+' earns <b>+'+(TD.payout||[16,8])[1]+'</b>':'')+'.';
+    var best=-1,bw=[],ents=loadEntries(T);
+    ents.forEach(function(e){var sc=scoreCode(T,e.code);e.sc=sc;if(sc.pts>best){best=sc.pts;bw=[e];}else if(sc.pts===best)bw.push(e);});
+    var bl='';
+    if(bw.length){bl='<div class="cwb"><div class="k">Bracket Challenge winner</div><div class="v">'+bw.map(function(e){return esc(e.name);}).join(' and ')+' <i>'+best+' pts, '+bw[0].sc.ok+' right and '+bw[0].sc.bad+' wrong</i></div><div class="d">The top scoring bracket earns an extra <b>5 points</b>.</div></div>';}
+    h+='<div class="cw"><div class="k">In-Season Challenge Champion</div>'+chip(T.champ,'lg')+'<div class="nm">'+esc(cn)+' wins the Challenge</div><div class="d">'+desc+'</div></div>'+bl+'</button>';
     return h;
   }
   var rd=cur||T.rounds[0], idx=T.rounds.indexOf(rd);
@@ -3706,7 +3722,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261208025827',last=0,busy=false;
+  var B='20261208030059',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
