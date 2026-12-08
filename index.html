@@ -829,9 +829,9 @@ html[data-mv] .tpn.on{animation:none}
 .f1fl .who b{font-family:var(--hd);font-weight:800;font-size:17px;letter-spacing:.8px;text-transform:uppercase;color:#fff;white-space:nowrap}
 .f1fl .tm{border:0;background:none;padding:0;font-family:var(--hd);font-weight:800;font-size:26px;line-height:1;color:#fff;letter-spacing:.5px}
 .f1t{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
-.f1h,.f1r{display:grid;grid-template-columns:34px minmax(0,1fr) 40px 80px;align-items:center;gap:8px;padding:0 10px}
+.f1h,.f1r{display:grid;grid-template-columns:30px minmax(0,1fr) auto 58px;align-items:center;gap:8px;padding:0 10px}
 .f1h{height:30px;background:rgba(255,255,255,.05);font-family:var(--hd);font-weight:700;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
-.f1h span:last-child,.f1r .gp{text-align:right}.f1h span:nth-child(3),.f1r .pp{text-align:right}.f1r .pp{font-family:var(--hd);font-weight:800;font-size:16px;color:var(--green)}
+.f1h span:nth-child(3),.f1r .gp{text-align:right}.f1h span:last-child{text-align:center}.f1r .pp{justify-self:center;min-width:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--hd);font-weight:800;font-size:17px;line-height:1;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 0}.f1r.t1 .pp{color:#ffc83d;border-color:rgba(255,200,61,.45);background:rgba(255,200,61,.1)}
 .f1r{min-height:42px;border-top:1px solid rgba(255,255,255,.05);cursor:pointer}
 .f1r:nth-child(even){background:rgba(255,255,255,.025)}
 .f1r:active{background:rgba(255,255,255,.08)}
@@ -2385,11 +2385,11 @@ function f1Strip(rt,race){
 }
 function f1Table(rt,race){
   var win=race.wt!=null?race.wt:null;
-  var h='<div class="f1t"><div class="f1h"><span>Pos</span><span>Driver</span><span>Pts</span><span>Gap</span></div>';
+  var h='<div class="f1t"><div class="f1h"><span>Pos</span><span>Driver</span><span>Gap</span><span>Pts</span></div>';
   rt.rows.forEach(function(r){
     var g=f1Gap(race,r,win), pc=PAINT[r.car]&&paintLum(PAINT[r.car])>0.12?PAINT[r.car]:'#3a4048';
     var flag=(race.fl||[]).indexOf(r.car)>=0||(rt.pace[0]&&rt.pace[0].car===r.car);
-    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(rt.pace[0]&&rt.pace[0].car===r.car?'<span class="fl" title="Fastest lap"></span>':'')+'</div><div class="pp">'+(r.pts!=null?r.pts:'&ndash;')+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div></div>';
+    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(rt.pace[0]&&rt.pace[0].car===r.car?'<span class="fl" title="Fastest lap"></span>':'')+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div><div class="pp">'+(r.pts!=null?r.pts:'&ndash;')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -3832,7 +3832,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261208191601',last=0,busy=false;
+  var B='20261208191847',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
