@@ -1684,7 +1684,7 @@ function tbanner(){
     var fm=T.rounds[3].ms[0], other=fm.w===fm.a?fm.b:fm.a, cn=byCar[T.champ].name, on=other&&byCar[other]?byCar[other].name:null;
     var sat=on&&((fm.w===fm.a?fm.fb:fm.fa)==null);
     var fr=D.races[T.rounds[3].race-1],won=fr&&fr.fin&&fr.fin[T.champ]===1;
-    var desc=esc(cn)+' came in as the #'+T.seed[T.champ]+' seed and took the title in the Final at '+esc(T.rounds[3].track)+'.'+(won?' He won the race too.':'')+' '+esc(cn)+' earns <b>+'+(TD.payout||[16])[0]+' Chase points</b>.';
+    var desc=esc(cn)+' came in as the #'+T.seed[T.champ]+' seed and took the title in the Final at '+esc(T.rounds[3].track)+'.'+' '+esc(cn)+' earns <b>+'+(TD.payout||[16])[0]+' Chase points</b>.';
     var best=-1,bw=[],ents=loadEntries(T);
     ents.forEach(function(e){var sc=scoreCode(T,e.code);e.sc=sc;if(sc.pts>best){best=sc.pts;bw=[e];}else if(sc.pts===best)bw.push(e);});
     var bl='';
@@ -3724,7 +3724,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261208030351',last=0,busy=false;
+  var B='20261208030508',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
