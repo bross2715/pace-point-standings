@@ -770,6 +770,7 @@ nav{background:rgba(7,8,10,.80);-webkit-backdrop-filter:blur(8px);backdrop-filte
 #f1racesh .rwl .f1r{grid-template-columns:30px minmax(0,1fr)}
 #f1racesh .bgn{margin:6px 2px 4px;font-size:12px;color:var(--mut)}#f1racesh .bgh{margin:14px 2px 8px;font-family:var(--hd);font-weight:800;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:#fff}#f1racesh .bgh span{color:var(--gold,#ffc83d);margin-left:4px}#f1racesh .bgg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#f1racesh .bgi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font:inherit;cursor:pointer}#f1racesh .bgi img.stk{height:66px;width:auto;max-width:100%;object-fit:contain}#f1racesh .bgi b{font-family:var(--hd);font-size:13px;font-weight:800;text-transform:uppercase;margin-top:4px}#f1racesh .bgi em{font-style:normal;font-size:11px;color:var(--mut)}
 #f1racesh .cod{margin:16px 0 8px}#f1racesh .cod h3{margin:0 2px 4px;font-family:var(--hd);font-weight:800;font-size:15px;letter-spacing:.6px;text-transform:uppercase;color:#fff}#f1racesh .cos{margin:0 2px 10px;font-size:11px;line-height:1.4;color:var(--mut)}#f1racesh .cmu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#f1racesh .cs{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:7px 6px;min-width:0;cursor:pointer}#f1racesh .cs.w{border-color:var(--gold,#ffc83d);background:rgba(255,200,61,.09)}#f1racesh .cs .cn{min-width:0;flex:1}#f1racesh .cs .cn b{display:block;font-size:12px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#f1racesh .cs .cn em{display:block;font-style:normal;font-size:10px;color:var(--mut);white-space:nowrap}#f1racesh .cs .cm{font-family:var(--hd);font-weight:800;font-size:15px;color:#fff;text-align:right;line-height:1}#f1racesh .cs .cm small{display:block;font-family:inherit;font-size:10px;color:var(--mut);font-weight:600;margin-top:2px}#f1racesh .cby{margin:2px 2px 6px;font-size:11px;color:var(--mut)}#f1racesh .cto{display:grid;gap:4px}#f1racesh .ct{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}#f1racesh .ct b{flex:1;font-size:13px;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#f1racesh .ct span{font-family:var(--hd);font-weight:800;font-size:14px;color:var(--gold,#ffc83d)}#f1racesh .ct small{width:34px;text-align:right;font-size:11px;color:var(--mut)}
+.nx .asw2{display:flex;align-items:center;gap:12px;margin:2px 0 4px}.nx .asw2 img.stk{height:84px;width:auto;flex:none;cursor:pointer}.nx .asw2 .nm{margin:0}
 #f1racesh .asn{margin:14px 2px 2px;font-size:12px;line-height:1.5;color:var(--mut)}
 
 </style>
@@ -2055,7 +2056,7 @@ function asCard(){
   if(top&&top.g>=5) p+=' '+esc(nameOf(top.car))+' came from P'+r.qual[top.car]+' to finish P'+r.fin[top.car]+'.';
   return '<div class="nx asdone">'+(LOGOS.allstar?'<img class="lg nxl" src="'+LOGOS.allstar+'" alt="All-Star Race">':'')+
     '<div class="k">All-Star Race &middot; '+esc(A.track)+(A.date?' &middot; '+esc(f1D(A.date)):'')+' &middot; Final</div>'+
-    '<div class="nm">'+esc(nameOf(w))+' wins <span>Non-points</span></div><p>'+p+'</p>'+
+    '<div class="asw2"><img class="stk" data-bc="'+esc(w)+'" src="'+STK.rock+'" alt="All-Star Race winner"><div><div class="nm">'+esc(nameOf(w))+' wins <span>Non-points</span></div></div></div><p>'+p+'</p>'+
     '<button type="button" class="more" data-as="1" style="margin:4px 0 0">View race recap</button></div>';
 }
 function allStarSheet(){
@@ -3991,7 +3992,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215035748',last=0,busy=false;
+  var B='20261215035946',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
