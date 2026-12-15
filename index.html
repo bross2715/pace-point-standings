@@ -863,7 +863,7 @@ html[data-mv] .tpn.on{animation:none}
 .f1r .ps{font-family:var(--hd);font-weight:800;font-size:17px;color:#fff;text-align:center}
 .f1r.t1 .ps{color:#ffc83d}.f1r.t2 .ps{color:#cfd5dc}.f1r.t3 .ps{color:#d08a4a}
 .f1r .dv{display:flex;align-items:center;gap:8px;min-width:0}
-.f1r .dv:has(.sks.many){flex-wrap:wrap;row-gap:3px}.f1r .dv .sks{display:flex;align-items:center;gap:4px;flex:none}.f1r .dv .sks.many{flex:1 1 100%;min-width:0;flex-wrap:wrap;padding:0 0 4px 46px}.f1r .dv .sks.x4{padding-left:0}.f1r .dv .sks img{margin-left:0}.f1lc .hd .mlh{display:flex;align-items:center;gap:8px}.f1lc .hd .mlh img.sgb{height:32px;width:auto}
+.f1r .dv .sks{display:flex;align-items:center;gap:3px;flex:none;margin-left:2px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:21px;width:auto;margin:0;flex:none}.f1r .dv:has(.sks) em{display:none}.f1r .dv .sks .skm{font-style:normal;font-family:var(--hd);font-weight:800;font-size:12px;color:#fff;background:rgba(255,255,255,.14);border-radius:9px;padding:1px 6px;line-height:16px}.f1r .dv{overflow:hidden}@media(max-width:375px){.f1r .dv{gap:6px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:17px}.f1r .dv .sks .skm{padding:1px 4px;font-size:11px}.f1r .dv .sks{gap:2px}.f1r .dv b{font-size:14px;letter-spacing:.4px}}
 .f1r .dv .plate{transform:scale(.72);transform-origin:left center;margin-right:-14px;flex:none}
 .f1r .dv b{font-family:var(--hd);font-weight:800;font-size:17px;letter-spacing:.8px;text-transform:uppercase;color:#fff;white-space:nowrap}
 .f1r .dv em{font-style:normal;font-family:var(--hd);font-weight:700;font-size:11px;letter-spacing:1px;color:var(--mut)}
@@ -2646,7 +2646,7 @@ function f1Table(rt,race){
   rt.rows.forEach(function(r){
     var g=f1Gap(race,r,win), pc=PAINT[r.car]&&paintLum(PAINT[r.car])>0.12?PAINT[r.car]:'#3a4048';
     var flag=(race.fl||[]).indexOf(r.car)>=0||(rt.pace[0]&&rt.pace[0].car===r.car);
-    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(function(){var sk=(r.fin===1?(STKR[race.track]?'<img class="stk sgb" src="'+STKR[race.track]+'" alt="Race winner" title="Race winner">':stgImg0('win','Race winner')):'')+(mllCars(race).indexOf(r.car)>=0?mllImg():'')+stgKinds(race,r.car).map(function(k){return stgImg(k);}).join('')+raceAw(race,r.car,rt.pace[0]&&rt.pace[0].car),n=(sk.match(/<img/g)||[]).length;return sk?'<span class="sks'+(n>1?' many':'')+(n>3?' x4':'')+'">'+sk+'</span>':'';})()+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div><div class="pp'+(r.pts>0&&(r.pts>=0)?(function(){var k=pv.filter(function(v){return v>r.pts;}).length+1;return k<=3?' g'+k:'';})():'')+'">'+(r.pts!=null?r.pts:'&ndash;')+'</div></div>';
+    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(function(){var a=[];if(r.fin===1)a.push(STKR[race.track]?'<img class="stk sgb" src="'+STKR[race.track]+'" alt="Race winner" title="Race winner">':stgImg0('win','Race winner'));if(mllCars(race).indexOf(r.car)>=0)a.push(mllImg());stgKinds(race,r.car).forEach(function(k){a.push(stgImg(k));});var aw=raceAw(race,r.car,rt.pace[0]&&rt.pace[0].car).match(/<img[^>]*>/g)||[];aw.forEach(function(t){a.push(t);});if(!a.length)return '';var more=a.length-2;return '<span class="sks n'+a.length+'">'+a.slice(0,2).join('')+(more>0?'<i class="skm" title="'+more+' more awards, open the driver card">+'+more+'</i>':'')+'</span>';})()+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div><div class="pp'+(r.pts>0&&(r.pts>=0)?(function(){var k=pv.filter(function(v){return v>r.pts;}).length+1;return k<=3?' g'+k:'';})():'')+'">'+(r.pts!=null?r.pts:'&ndash;')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -4182,7 +4182,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215064711',last=0,busy=false;
+  var B='20261215065608',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
