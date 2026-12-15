@@ -863,7 +863,7 @@ html[data-mv] .tpn.on{animation:none}
 .f1r .ps{font-family:var(--hd);font-weight:800;font-size:17px;color:#fff;text-align:center}
 .f1r.t1 .ps{color:#ffc83d}.f1r.t2 .ps{color:#cfd5dc}.f1r.t3 .ps{color:#d08a4a}
 .f1r .dv{display:flex;align-items:center;gap:8px;min-width:0}
-.f1r .dv .sks{display:flex;align-items:center;gap:3px;flex:none;margin-left:2px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:21px;width:auto;margin:0;flex:none}.f1r .dv:has(.sks) em{display:none}.f1r .dv .sks .skm{font-style:normal;font-family:var(--hd);font-weight:800;font-size:12px;color:#fff;background:rgba(255,255,255,.14);border-radius:9px;padding:1px 6px;line-height:16px}.f1r .dv{overflow:hidden}.tt .tkr{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}.tt .tkr h4{margin:0}.tt .tkb{display:flex;align-items:center;gap:3px;flex:none}.tt .tkb img{height:22px!important;width:auto!important;margin:0!important;display:block}.tt .tkb i{font:800 9px var(--hd);color:var(--mut);font-style:normal;margin-left:1px}.f1lc .hd .mlh{display:flex;align-items:center;gap:8px}.f1lc .hd .mlh img.sgb{height:32px;width:auto}.f1t.np .f1h,.f1t.np .f1r{grid-template-columns:30px minmax(0,1fr) auto}@media(max-width:375px){.f1r .dv{gap:6px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:17px}.f1r .dv .sks .skm{padding:1px 4px;font-size:11px}.f1r .dv .sks{gap:2px}.f1r .dv b{font-size:14px;letter-spacing:.4px}}
+.f1r .dv .sks{display:flex;align-items:center;gap:3px;flex:none;margin-left:2px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:21px;width:auto;margin:0;flex:none}.f1r .dv:has(.sks) em{display:none}.f1r .dv .sks .skm{font-style:normal;font-family:var(--hd);font-weight:800;font-size:12px;color:#fff;background:rgba(255,255,255,.14);border-radius:9px;padding:1px 6px;line-height:16px}.f1r .dv{overflow:hidden}.tt .tkr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 4px;min-height:16px}.tt .tkr h4{margin:0}.tt .tkb{display:flex;align-items:center;gap:2px;flex:none;margin-left:auto}.tt .tkb img{height:15px!important;width:auto!important;margin:0!important;display:block}.tt .tkb i{font:800 9px var(--hd);color:var(--mut);font-style:normal;margin-left:1px}.f1lc .hd .mlh{display:flex;align-items:center;gap:8px}.f1lc .hd .mlh img.sgb{height:32px;width:auto}.f1t.np .f1h,.f1t.np .f1r{grid-template-columns:30px minmax(0,1fr) auto}@media(max-width:375px){.f1r .dv{gap:6px}.f1r .dv .sks img,.f1r .dv img.sgb,.f1r .dv img.awb{height:17px}.f1r .dv .sks .skm{padding:1px 4px;font-size:11px}.f1r .dv .sks{gap:2px}.f1r .dv b{font-size:14px;letter-spacing:.4px}}
 .f1r .dv .plate{transform:scale(.72);transform-origin:left center;margin-right:-14px;flex:none}
 .f1r .dv b{font-family:var(--hd);font-weight:800;font-size:17px;letter-spacing:.8px;text-transform:uppercase;color:#fff;white-space:nowrap}
 .f1r .dv em{font-style:normal;font-family:var(--hd);font-weight:700;font-size:11px;letter-spacing:1px;color:var(--mut)}
@@ -2676,8 +2676,8 @@ function f1Strip(rt,race){
 }
 function trkBadgeRow(imgs){
   if(!imgs.length) return '';
-  var more=imgs.length-2;
-  return '<span class="tkb">'+imgs.slice(0,2).join('')+(more>0?'<i>+'+more+'</i>':'')+'</span>';
+  var more=0;
+  return '<span class="tkb">'+imgs.join('')+(more>0?'<i>+'+more+'</i>':'')+'</span>';
 }
 function trkBadgesReg(race,car,paceCar,fin){
   var a=[];
@@ -4243,7 +4243,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215074529',last=0,busy=false;
+  var B='20261215074710',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
