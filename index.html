@@ -4530,7 +4530,7 @@ if(PP_ON){
   function show(c,x,seen){
     var cards=build(c,x,seen),i=0,ov=document.createElement('div');ov.id='rvov';
     document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
-    function done(open){try{localStorage.setItem(seenKey(c),JSON.stringify({n:x.list.length,lv:lvl(x.total)}));}catch(e){}ov.remove();document.documentElement.style.overflow='';if(open)window.ppOpen(c,1);}
+    function done(open){try{localStorage.setItem('pp_intro_'+c,'1');localStorage.setItem(seenKey(c),JSON.stringify({n:x.list.length,lv:lvl(x.total)}));}catch(e){}ov.remove();document.documentElement.style.overflow='';if(open)window.ppOpen(c,1);}
     function dots(){var h='';for(var k=0;k<cards.length;k++)h+='<i'+(k===i?' class="on"':k<i?' class="d"':'')+'></i>';return '<div class="rvdots">'+h+'</div>';}
     function body(cd){
       if(cd.t==='intro')return '<div class="rvk">New for Season 1</div><div class="rvem3">'+img('win')+img('podium')+img('top5')+'</div><h2>Victory Collection</h2><p>Every race you run earns you badges.</p><p>Badges pay points, and points raise your rank from <b>Rookie</b> to <b>Hall of Famer</b>.</p><p class="rvs">Here is what you have earned so far.</p>';
@@ -4558,6 +4558,8 @@ if(PP_ON){
     var c=getMe();if(!c||document.getElementById('rvov')||document.getElementById('ppov')&&document.getElementById('ppov').style.display==='block')return;
     var x=PacePass.compute(window.ppData())[c];if(!x)return;
     var seen=null;try{seen=JSON.parse(localStorage.getItem(seenKey(c))||'null');}catch(e){}
+    var intro=null;try{intro=localStorage.getItem('pp_intro_'+c);}catch(e){}
+    if(!intro){show(c,x,null);return;}
     if(seen&&x.list.length<=seen.n)return;
     show(c,x,seen);
   }catch(e){}},1100);
