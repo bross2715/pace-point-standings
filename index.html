@@ -1752,6 +1752,7 @@ function recapDraw(d,imgs){
     ctx.fillStyle=col||MU;ctx.font='700 24px '+RF;ctx.fillText(detail||'',x0+16,y0+110);
   }
   card(40,y,'DRIVER OF THE RACE',d.dotr&&d.dotr.car,d.dotr&&d.dotr.d.name,d.dotr&&'RATING '+Math.round(d.dotr.sc),GOLD);
+  if(d.dotr&&SK[STK.dotr]){var di=SK[STK.dotr],dh=46,dw=di.width*dh/di.height;ctx.drawImage(di,40+241-14-dw,y+10,dw,dh);}
   card(293,y,'POINTS LEADER',d.leader&&d.leader.car,d.leader&&d.leader.d.name,d.leader&&d.leader.pts+' PTS',WH);
   card(546,y,'BIGGEST MOVER',d.up&&d.up.car,d.up&&d.up.d.name,d.up&&'UP '+d.up.delta+' SPOT'+(d.up.delta>1?'S':''),GR);
   card(799,y,'BIGGEST FALLER',d.dn&&d.dn.car,d.dn&&d.dn.d.name,d.dn&&'DOWN '+(-d.dn.delta)+' SPOT'+(d.dn.delta<-1?'S':''),'#ff4d4d');
@@ -1768,7 +1769,7 @@ function recap(){
   var fonts=(document.fonts&&document.fonts.load)?Promise.all(['italic 800 68px "Barlow Condensed"','700 34px "Barlow Condensed"','600 28px "Barlow Condensed"'].map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
   var cars=d.rows.map(function(r){return r.car;});d.more.forEach(function(r){cars.push(r.car);});d.free.forEach(function(o){cars.push(o.car);});[d.pole,d.s1,d.s2,d.quick,d.dotr&&d.dotr.car,d.leader&&d.leader.car,d.up&&d.up.car,d.dn&&d.dn.car].concat(d.ledTop?d.ledTop.cars:[]).concat(d.fl||[]).forEach(function(c){if(c&&cars.indexOf(c)<0)cars.push(c);});
   var stkMap={},stkSrcs=[];d.rows.forEach(function(r){var l=recapStkSrcs(d,r.car);stkMap[r.car]=l;l.forEach(function(u){if(stkSrcs.indexOf(u)<0)stkSrcs.push(u);});});
-  [AWF[d.track],AWP[d.track]].forEach(function(u){if(u&&stkSrcs.indexOf(u)<0)stkSrcs.push(u);});
+  [AWF[d.track],AWP[d.track],STK.dotr].forEach(function(u){if(u&&stkSrcs.indexOf(u)<0)stkSrcs.push(u);});
   Promise.all([fonts,loadImg(LOGOS.wm)].concat(cars.map(function(c){return ART[c]?loadImg(ART[c]).then(function(im){if(im)im.isArt=true;return im;}):(CH[c]?loadImg(CH[c]):Promise.resolve(null));})).concat(stkSrcs.map(loadImg))).then(function(res){
     var imgs={logo:res[1],stk:{},stkMap:stkMap};cars.forEach(function(c,k){imgs[c]=res[k+2];});stkSrcs.forEach(function(u,k){imgs.stk[u]=res[2+cars.length+k];});
     var cv=recapDraw(d,imgs);
@@ -4576,7 +4577,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215184905',last=0,busy=false;
+  var B='20261215190723',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
