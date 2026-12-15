@@ -863,6 +863,7 @@ html[data-mv] .tpn.on{animation:none}
 .f1r .ps{font-family:var(--hd);font-weight:800;font-size:17px;color:#fff;text-align:center}
 .f1r.t1 .ps{color:#ffc83d}.f1r.t2 .ps{color:#cfd5dc}.f1r.t3 .ps{color:#d08a4a}
 .f1r .dv{display:flex;align-items:center;gap:8px;min-width:0}
+.f1r .dv:has(.sks.many){flex-wrap:wrap;row-gap:3px}.f1r .dv .sks{display:flex;align-items:center;gap:4px;flex:none}.f1r .dv .sks.many{flex-basis:100%;padding:0 0 4px 46px}.f1r .dv .sks img{margin-left:0}
 .f1r .dv .plate{transform:scale(.72);transform-origin:left center;margin-right:-14px;flex:none}
 .f1r .dv b{font-family:var(--hd);font-weight:800;font-size:17px;letter-spacing:.8px;text-transform:uppercase;color:#fff;white-space:nowrap}
 .f1r .dv em{font-style:normal;font-family:var(--hd);font-weight:700;font-size:11px;letter-spacing:1px;color:var(--mut)}
@@ -2636,7 +2637,7 @@ function f1Table(rt,race){
   rt.rows.forEach(function(r){
     var g=f1Gap(race,r,win), pc=PAINT[r.car]&&paintLum(PAINT[r.car])>0.12?PAINT[r.car]:'#3a4048';
     var flag=(race.fl||[]).indexOf(r.car)>=0||(rt.pace[0]&&rt.pace[0].car===r.car);
-    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(rt.pace[0]&&rt.pace[0].car===r.car?'<span class="fl" title="Fastest lap"></span>':'')+stgKinds(race,r.car).map(function(k){return stgImg(k);}).join('')+raceAw(race,r.car,rt.pace[0]&&rt.pace[0].car)+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div><div class="pp'+(r.pts>0&&(r.pts>=0)?(function(){var k=pv.filter(function(v){return v>r.pts;}).length+1;return k<=3?' g'+k:'';})():'')+'">'+(r.pts!=null?r.pts:'&ndash;')+'</div></div>';
+    h+='<div class="f1r'+(r.fin<=3?' t'+r.fin:'')+'" style="--rc:'+pc+'" data-car="'+esc(r.car)+'"><div class="ps">'+r.fin+'</div><div class="dv">'+chip(r.car)+'<b>'+esc(dispName(r.d))+'</b><em>'+esc(r.d.team||'')+'</em>'+(rt.pace[0]&&rt.pace[0].car===r.car?'<span class="fl" title="Fastest lap"></span>':'')+(function(){var sk=stgKinds(race,r.car).map(function(k){return stgImg(k);}).join('')+raceAw(race,r.car,rt.pace[0]&&rt.pace[0].car),n=(sk.match(/<img/g)||[]).length;return sk?'<span class="sks'+(n>1?' many':'')+'">'+sk+'</span>':'';})()+'</div><div class="gp '+g.k+'">'+esc(g.t)+'</div><div class="pp'+(r.pts>0&&(r.pts>=0)?(function(){var k=pv.filter(function(v){return v>r.pts;}).length+1;return k<=3?' g'+k:'';})():'')+'">'+(r.pts!=null?r.pts:'&ndash;')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -4171,7 +4172,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215061712',last=0,busy=false;
+  var B='20261215063034',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
