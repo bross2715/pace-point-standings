@@ -2122,7 +2122,7 @@ function badgeSheet(car){
   document.addEventListener('keydown',key);document.body.appendChild(el);
 }
 function pepStk(car){var P=D.paintWinners||{},o='';Object.keys(P).forEach(function(w){if(P[w]===car)o+=stkImg('paint','Paint scheme of the week','data-pw="'+w+'"');});return o;}
-function stkRow(car,wins){var h=winSticker(wins,car),n=badgeCount(car);if(n)h+='<button type="button" class="bgb" data-bcb="'+esc(car)+'">Badges &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
+function stkRow(car,wins){var h=winSticker(wins,car)+chalSticker(car)+asSticker(car),n=badgeCount(car);if(n)h+='<button type="button" class="bgb" data-bcb="'+esc(car)+'">Badges &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
 function asCars(r){return Object.keys(r.fin).sort(function(a,b){return r.fin[a]-r.fin[b];});}
 function asMargin(r){var c=asCars(r),w=r.ft&&r.ft[r.winner],n=c[1]&&r.ft&&r.ft[c[1]];return w&&n?n-w:null;}
 function asGap(r,c){
@@ -4181,7 +4181,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215064022',last=0,busy=false;
+  var B='20261215064302',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
