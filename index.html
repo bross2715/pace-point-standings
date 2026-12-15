@@ -751,8 +751,8 @@ nav{background:rgba(7,8,10,.80);-webkit-backdrop-filter:blur(8px);backdrop-filte
 #f1racesh .go{display:block;width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--line);background:#171a1f;color:#fff;font-family:var(--hd);letter-spacing:1.2px;text-transform:uppercase;font-size:14px;cursor:pointer}
 @keyframes f1up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#f1racesh .pn{animation:none}}
-.n1 img.stk{height:24px;width:auto;vertical-align:middle;margin-left:3px;position:relative;top:-1px;cursor:pointer}
-.n1 .st.stw{display:inline-flex;align-items:center;margin-left:0}.n1 .st.stw img.stk{margin-left:4px}.n1 .st.stw b{margin-left:2px;font-family:var(--hd);font-weight:800;font-size:14px;color:var(--gold)}
+.n1 img.stk{height:17px;width:auto;vertical-align:middle;margin-left:3px;position:relative;top:-1px;cursor:pointer}
+.n1 .st.stw{display:inline-flex;align-items:center;margin-left:0}.n1 .st.stw img.stk{margin-left:4px}.n1 .st.stw b{margin-left:2px;font-family:var(--hd);font-weight:800;font-size:13px;color:var(--gold)}
 .dh .stks{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
 .dh .stks img.stk{height:50px;width:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));cursor:pointer}
 .dh .stks .stw{display:inline-flex;align-items:center;gap:4px}.dh .stks .stw b{font-family:var(--hd);font-weight:800;font-size:24px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
@@ -766,6 +766,8 @@ nav{background:rgba(7,8,10,.80);-webkit-backdrop-filter:blur(8px);backdrop-filte
 #f1racesh .asx .f1r .gp.bl.fast{color:#b783ff}
 #f1racesh .asx .f1r .gp{text-align:right}
 #f1racesh .asx.asq .f1r{min-height:36px}
+#f1racesh .rwb{display:flex;align-items:center;gap:14px;margin:10px 0 12px}#f1racesh .rwb img.stk{height:72px;width:auto}#f1racesh .rwb b{display:block;font-family:var(--hd);font-weight:800;font-size:26px;color:#fff;text-transform:uppercase}#f1racesh .rwb span{font-size:12px;color:var(--mut)}
+#f1racesh .rwl .f1r{grid-template-columns:30px minmax(0,1fr)}
 #f1racesh .asn{margin:14px 2px 2px;font-size:12px;line-height:1.5;color:var(--mut)}
 
 </style>
@@ -1394,7 +1396,7 @@ function roundOf(i){var T=D.tournament,b=(D.scheduleBlocks||[]).filter(function(
 function blockOf(i){var b=(D.scheduleBlocks||[]).filter(function(x){return i+1>=x.from&&i+1<=x.to;})[0];return b?b.name:'';}
 function pepN(car){var n=0,P=D.paintWinners||{};Object.keys(P).forEach(function(w){if(P[w]===car)n++;});return n;}
 function pepper(car){var P=D.paintWinners||{},o='';Object.keys(P).forEach(function(w){if(P[w]===car)o+='<span class="st pep" data-pw="'+w+'" title="Paint scheme of the week">&#127798;&#65039;</span>';});return o;}
-function stars(x){return winSticker(x.wins);}
+function stars(x){return winSticker(x.wins,x.car);}
 
 function validate(){
   var issues=[], info=[], known={};
@@ -2004,8 +2006,20 @@ function stkImg(k,t,x){return '<img class="stk" '+(x||'')+' src="'+STK[k]+'" alt
 function asSticker(car){var r=asRes();return r&&r.winner===car?stkImg('as','All-Star Race winner','data-as="1"'):'';}
 function chalChamp(){try{var T=tourney();return T&&T.champ?T.champ:null;}catch(e){return null;}}
 function chalSticker(car){return chalChamp()===car?stkImg('chal','In-Season Challenge winner','data-tb="1"'):'';}
-function winSticker(n){return n?'<span class="stw">'+stkImg('win','Race winner')+(n>1?'<b>&times;'+n+'</b>':'')+'</span>':'';}
-function stkRow(car,wins){var h=winSticker(wins)+chalSticker(car)+asSticker(car);return h?'<div class="stks">'+h+'</div>':'';}
+function winSticker(n,car){return n?'<span class="stw">'+stkImg('win','Race winner','data-rw="'+esc(car)+'"')+(n>1?'<b>&times;'+n+'</b>':'')+'</span>':'';}
+function rwSheet(car){
+  var wins=[];D.races.forEach(function(r,i){if(r.fin&&r.fin[car]===1)wins.push(i);}); if(!wins.length) return;
+  var old=document.getElementById('f1racesh'); if(old) old.remove();
+  var el=document.createElement('div'); el.id='f1racesh';
+  el.innerHTML='<div class="bd"></div><div class="pn"><div class="ph"><b>Race Winner &middot; '+esc(nameOf(car))+'</b><button type="button" class="x" aria-label="Close">&times;</button></div>'+
+    '<div class="rwb">'+stkImg('win','Race winner')+'<div><b>'+wins.length+(wins.length>1?' wins':' win')+'</b><span>This season, points races only</span></div></div>'+
+    '<div class="f1t asx rwl">'+wins.map(function(i){return '<div class="f1r" data-race="'+(i+1)+'"><div class="ps">'+(i+1)+'</div><div class="dv"><div class="dn2"><b>'+esc(trackOf(i))+'</b><em>'+esc(f1D(dateOf(i)))+(typeOf(trackOf(i))?' &middot; '+esc(typeOf(trackOf(i))):'')+'</em></div></div></div>';}).join('')+'</div></div>';
+  function close(){el.remove();document.removeEventListener('keydown',key);}
+  function key(e){if(e.key==='Escape')close();}
+  el.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest('.bd,.x')){close();return;}var r=t.closest('[data-race]');if(r){close();f1RaceSheet(parseInt(r.getAttribute('data-race'),10));}});
+  document.addEventListener('keydown',key);document.body.appendChild(el);
+}
+function stkRow(car,wins){var h=winSticker(wins,car)+chalSticker(car)+asSticker(car);return h?'<div class="stks">'+h+'</div>':'';}
 function asCars(r){return Object.keys(r.fin).sort(function(a,b){return r.fin[a]-r.fin[b];});}
 function asMargin(r){var c=asCars(r),w=r.ft&&r.ft[r.winner],n=c[1]&&r.ft&&r.ft[c[1]];return w&&n?n-w:null;}
 function asGap(r,c){
@@ -2073,7 +2087,7 @@ function allStarSheet(){
   document.addEventListener('keydown',key);
   document.body.appendChild(el);
 }
-document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-as]');if(el){e.stopPropagation();e.preventDefault();allStarSheet();return;}var tb=e.target.closest&&e.target.closest('img.stk[data-tb]');if(tb){e.stopPropagation();e.preventDefault();try{closeSheet();}catch(x){}bracketView();}},true);
+document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-as]');if(el){e.stopPropagation();e.preventDefault();allStarSheet();return;}var rw=e.target.closest&&e.target.closest('img.stk[data-rw]');if(rw){e.stopPropagation();e.preventDefault();rwSheet(rw.getAttribute('data-rw'));return;}var tb=e.target.closest&&e.target.closest('img.stk[data-tb]');if(tb){e.stopPropagation();e.preventDefault();try{closeSheet();}catch(x){}bracketView();}},true);
 function nextCard(){
   var R=D.races.length, A=D.allStar, nt=(D.nextNotes||{})[R+1], ex=false;
   if(A&&A.after===R){nt=A;ex=true;}
@@ -3940,7 +3954,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215031631',last=0,busy=false;
+  var B='20261215032033',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -3971,6 +3985,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
     if(!el.offsetParent&&!(el.getClientRects&&el.getClientRects().length))return;
     el.style.fontSize='';
     if(el.classList.contains('tg')){var av=el.parentNode.clientWidth,fs0=parseFloat(getComputedStyle(el).fontSize)||11,k=0;while(el.offsetWidth>av+1&&fs0>7&&k<30){fs0-=.5;el.style.fontSize=fs0+'px';k++;}return;}
+    if(el.classList.contains('n1')){var im=el.querySelectorAll('img.stk'),j,hh=17;if(im.length){for(j=0;j<im.length;j++)im[j].style.height='';while(el.scrollWidth>el.clientWidth+1&&hh>11){hh-=1;for(j=0;j<im.length;j++)im[j].style.height=hh+'px';}}}
     if(el.scrollWidth<=el.clientWidth+1)return;
     var fs=parseFloat(getComputedStyle(el).fontSize)||14,i=0;
     while(el.scrollWidth>el.clientWidth+1&&fs>8&&i<40){fs-=.5;el.style.fontSize=fs+'px';i++;}
