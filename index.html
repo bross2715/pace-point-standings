@@ -3064,6 +3064,7 @@ function asRate(){
   order.forEach(function(c,i){out[c].rank=i+1;});
   return {by:out,order:order,n:n};
 }
+var BOLT='<svg width="14" height="16" viewBox="0 0 24 24" style="vertical-align:-3px;margin-left:2px" aria-label="Fastest lap"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="none" stroke="#ffc61a" stroke-width="2" stroke-linejoin="round"/></svg>';
 var ARCA_TAG='<span style="display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#2a2f38;color:#ffc61a;font-family:var(--hd);font-weight:800;font-size:9px;letter-spacing:.8px;vertical-align:middle">ARCA</span>';
 function asRunOf(car,N){var r=asRes(),A=D.allStar; if(!r||!A||N<A.after) return null; return {r:r,A:A,ran:r.fin[car]!=null};}
 var CHK='<svg width="15" height="15" viewBox="0 0 8 8" style="vertical-align:-2px;margin-left:3px;border-radius:2px" aria-label="Win"><rect width="8" height="8" fill="#fff"/><g fill="#111"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="6" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="2" y="6" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/></g></svg>';
@@ -4181,7 +4182,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215064302',last=0,busy=false;
+  var B='20261215064711',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
