@@ -3018,7 +3018,7 @@ function ord(n){var t=n%100;var suf=(t>=11&&t<=13)?'th':({1:'st',2:'nd',3:'rd'})
 function ptColor(p){p=Math.max(0,Math.min(1,p));var h=p<.5?p*2*52:52+(p-.5)*2*80;return 'hsl('+Math.round(h)+',100%,'+(p<.5?54:50)+'%)';}
 function mfrIco(a,cls){var m=teamMfr(a),im=(D.mfrImg||{})[m];return im?'<img class="pl mf'+(cls?' '+cls:'')+'" alt="'+m+'" src="'+im+'">':'';}
 function platIco(d,sm){var im=(D.platImg||{})[d.plat];return im?'<img class="pl'+(sm?' s':'')+'" alt="'+(d.plat=='XB'?'Xbox':'PlayStation')+'" src="'+im+'">':'';}
-function asCardFor(car){
+function asCardFor(car,x){
   var r=asRes(); if(!r||r.fin[car]==null) return '';
   var A=D.allStar, nf=Object.keys(r.fin).length, fin=r.fin[car], st0=r.qual[car], dq=(r.dnq||[]).indexOf(car)>=0;
   var fs=[],ss=[],ps=[];
@@ -3032,13 +3032,17 @@ function asCardFor(car){
   function row(l,v,sub){return '<div class="sr"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i></i><b>'+v+'</b><em></em></div>';}
   var seasonAvgFin=null; var ff=[]; D.races.forEach(function(rc){if(rc.fin&&rc.fin[car]!=null)ff.push(rc.fin[car]);}); seasonAvgFin=avg(ff);
   var seasonAvgSt=null; var qq=[]; D.races.forEach(function(rc){if(rc.qual&&rc.qual[car]!=null)qq.push(rc.qual[car]);}); seasonAvgSt=avg(qq);
+  var isFl=(r.fl||[]).indexOf(car)>=0||car===fl;
+  function cs2(v,l){return '<div class="cs'+(+v?'':' z')+'"><b>'+v+'</b><span>'+l+'</span></div>';}
+  var totals='<div style="font-size:12px;color:var(--mut);margin:12px 2px 6px">ARCA car record, kept separate from the Cup car stats, league standings and Driver Rating.</div>'+
+    '<div class="cstrip">'+cs2(fin===1?1:0,'Win')+cs2(fin<=5?1:0,'Top 5')+cs2(fin<=10?1:0,'Top 10')+cs2(st0===1?1:0,'Pole')+cs2(isFl?1:0,'Fast lap')+cs2(led,'Laps led')+'</div>';
   return '<div class="sec" data-as="1" style="cursor:pointer">All-Star Race &middot; ARCA car <small style="opacity:.6;font-weight:400">just for fun, not in stats</small></div><div class="srows" data-as="1" style="cursor:pointer">'+
     row('Finish','P'+fin+(dnf?' DNF':''),seasonAvgFin!=null?'Cup avg P'+seasonAvgFin.toFixed(1):'')+
     row('Started',dq?'DNQ, from the back':'P'+st0,seasonAvgSt!=null?'Cup avg P'+seasonAvgSt.toFixed(1):'')+
     (lapv?row('Best lap',lapFmt(lapv),car===fl?'Fastest of the race':'+'+off.toFixed(2)+'% off fastest'):'')+
     (r.ledN?row('Laps led',String(led),led?'of '+r.laps:''):'')+
     (verdict?'<div class="sr" style="grid-template-columns:1fr"><span style="color:'+vc+';font-weight:700">'+verdict+'</span></div>':'')+
-    '</div>';
+    '</div>'+totals;
 }
 function detail(car){
   var N=ovw()?R:st.n;
@@ -3110,7 +3114,7 @@ function detail(car){
     if(!fs_.length||d.retired) return;
     var fm=x.form, lab=fm==='HOT'?'HOT':fm==='COOL'?'COOL':fm==='NEW'?'TOO EARLY':'STEADY', cls=fm==='HOT'?'hot':fm==='COOL'?'cool':fm==='NEW'?'':'steady';
     var ch=fs_.map(function(f,k){var q=f.F>1?(f.F-f.p)/(f.F-1):1;return '<div class="cs" style="opacity:'+(1-k*0.18).toFixed(2)+'"><b style="color:'+ptColor(q)+'">P'+f.p+'</b><span>'+esc(f.t)+'</span></div>';}).join('');
-    h+=asCardFor(car);
+    h+=asCardFor(car,x);
   h+='<div class="sec">Form</div><div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><span data-formgo="1" style="cursor:pointer" class="form '+cls+'">'+(fm==='HOT'?'&#9650; ':fm==='COOL'?'&#9660; ':'')+lab+'</span><span style="font-size:12px;color:var(--mut)">Last '+fs_.length+' start'+(fs_.length>1?'s':'')+', most recent first. The most recent race counts most.</span></div><div class="cstrip" style="grid-template-columns:repeat('+fs_.length+',1fr)">'+ch+'</div>'+(fm==='NEW'?'<div style="font-size:11px;color:var(--mut);margin:6px 4px 0">Form needs at least '+D.form.min+' starts.</div>':'')+'<div data-formgo="1" style="font-size:12px;color:var(--mut);margin:8px 4px 0;cursor:pointer;text-decoration:underline">How form works, and everyone\'s form &rsaquo;</div>';
   })();
   h+='<div class="sec">Speed</div><div class="srows">'+
@@ -4088,7 +4092,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215050203',last=0,busy=false;
+  var B='20261215055529',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
