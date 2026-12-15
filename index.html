@@ -2341,7 +2341,7 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
 function allStarSheet(){f1AsSheet();}
 function nextCard(){
   var R=D.races.length, A=D.allStar, nt=(D.nextNotes||{})[R+1], ex=false;
-  if(A&&A.after===R){nt=A;ex=true;}
+  
   if(!nt||st.n!==R||(!ex&&!D.schedule[R])) return '';
   if(ex&&asRes()) return asCard();
   var dt=f1D(ex?A.date:dateOf(R)), kk=ex?'Up next &middot; '+esc(A.title||'All-Star Race')+' &middot; '+esc(A.track):'Up next &middot; Race '+(R+1)+' &middot; '+esc(D.schedule[R]);
@@ -2363,7 +2363,6 @@ function tower(L){
     card('Biggest Faller',cards.dn,function(x){return '&#9660;'+Math.abs(x.delta)+' spots';},st.n===1?'Needs race 2':'No one dropped')+
   '</div>';
   h+=nextCard();
-  h+=tbanner();
   var cut=D.scoring.cutline, show=st.all?L:L.slice(0,Math.max(cut,16));
   h+='<div class="sec">Standings</div>';
   h+='<div class="leg">Red is points behind the leader. The small gray line, like <b>&minus;2</b> <i>to P4</i>, is points behind the driver ahead.</div>';
@@ -4361,7 +4360,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215114037',last=0,busy=false;
+  var B='20261215150431',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
