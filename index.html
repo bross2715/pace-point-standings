@@ -2106,7 +2106,7 @@ function awardsOf(car){
 function badgeCount(car){
   var n=0;D.races.forEach(function(r){if(r.fin&&r.fin[car]===1)n++;});
   var a=asRes(); if(a&&a.winner===car)n++; if(chalChamp()===car)n++;
-  var w=awardsOf(car); return n+stgWinsOf(car).length+mllWinsOf(car).length+pepN(car)+w.pole.length+w.fl.length;
+  var w=awardsOf(car); return n+stgWinsOf(car).length+pepN(car)+w.pole.length+w.fl.length;
 }
 function badgeSheet(car){
   var wins=[];D.races.forEach(function(r,i){if(r.fin&&r.fin[car]===1)wins.push(i);});
@@ -2122,7 +2122,7 @@ function badgeSheet(car){
     h+='<div class="bgh">Race wins <span>'+wins.length+'</span></div><div class="bgg">'+wins.map(function(i){var t=trackOf(i);return item(STKR[t]?'<img class="stk" src="'+STKR[t]+'" alt="'+esc(t)+' winner">':stkImg('win',t+' winner'),'Race '+(i+1),esc(f1D(dateOf(i))),'data-race="'+(i+1)+'"');}).join('')+'</div>';
   }
   if(ml.length){
-    h+='<div class="bgh">Most laps led <span>'+ml.length+'</span></div><div class="bgg">'+ml.map(function(i){return item(stkImg('mll','Most laps led'),'Race '+(i+1)+' &middot; '+(D.races[i].ledN[car])+' laps',esc(trackOf(i)),'data-race="'+(i+1)+'"');}).join('')+'</div>';
+    h+='<div class="bgh">Most laps led &middot; accolade, not counted <span>'+ml.length+'</span></div><div class="bgg">'+ml.map(function(i){return item(stkImg('mll','Most laps led'),'Race '+(i+1)+' &middot; '+(D.races[i].ledN[car])+' laps',esc(trackOf(i)),'data-race="'+(i+1)+'"');}).join('')+'</div>';
   }
   if(sg.length){
     h+='<div class="bgh">Stage wins <span>'+sg.length+'</span></div><div class="bgg">'+sg.map(function(x){return item(stgImg(x.k),STGT[x.k],'Race '+(x.i+1)+' &middot; '+esc(trackOf(x.i)),'data-race="'+(x.i+1)+'"');}).join('')+'</div>';
@@ -4243,7 +4243,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215074428',last=0,busy=false;
+  var B='20261215074529',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
