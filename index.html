@@ -3111,17 +3111,18 @@ function asLogRow(car,N){
   var tm=dnf?'DNF':(r.ft&&r.ft[car]>0?hms(r.ft[car]):'&ndash;');
   return '<tr data-as="1" style="cursor:pointer;background:rgba(255,198,26,.06)"><td>AS</td><td style="white-space:nowrap">'+esc(o.A.track)+ARCA_TAG+'</td><td class="r">'+(dq?'DNQ':'P'+q)+'</td><td class="r">&ndash;</td><td class="r" style="white-space:nowrap"><span style="color:'+col+';font-weight:700">P'+f+'</span>'+(f===1?CHK:'')+'</td><td class="r">'+lp+'</td><td class="r">'+(r.laps-dn)+(led>0?'<small style="display:block;color:#ffc61a;font-size:10px;line-height:11px">led '+led+'</small>':'')+'</td><td class="r">'+tm+'</td><td class="r">&ndash;</td></tr>';
 }
-function asTrackCard(car,N,svg){
+function asTrackCard(car,N,svg,fcf){
   var o=asRunOf(car,N); if(!o) return null;
   var r=o.r,A=o.A,t=A.track,ty=(D.trackTypes||{})[t]||'';
   if(!o.ran) return '<div class="tt up">'+svg(false)+'<h4>'+esc(t)+ARCA_TAG+'</h4><div class="ty">'+esc(ty)+' · did not run</div></div>';
   var f=r.fin[car],q=r.qual[car],ql=r.qlap&&r.qlap[car],dq=(r.dnq||[]).indexOf(car)>=0,lp=r.lap&&r.lap[car]>0?r.lap[car]:null,dn=(r.down&&r.down[car])||0,led=(r.ledN||{})[car]||0;
   var laps=Object.keys(r.lap||{}).filter(function(c){return r.lap[c]>0;}).sort(function(a,b){return r.lap[a]-r.lap[b];}), sr=lp?laps.indexOf(car)+1:0;
   var mostLed=false;if(r.ledN){var mx=0;Object.keys(r.ledN).forEach(function(c){if(r.ledN[c]>mx)mx=r.ledN[c];});mostLed=led>0&&led===mx;}
-  var fcol=f===1?'#ffc61a':(f<=5?'#22d36b':'var(--mut)');
   var RT0=asRate(), RT1=RT0&&RT0.by[car];
-  return '<div class="tt" data-tt="1" data-trk="'+esc(t)+'"><div class="fp" style="color:'+fcol+'">P'+f+'</div>'+svg(true)+'<h4>'+esc(t)+ARCA_TAG+' <span style="color:var(--mut);font-size:11px">All-Star</span></h4><div class="ty">'+esc(ty)+' · ARCA car · no points</div>'+
-   '<div class="mini"><span>Start <b>'+(dq?'DNQ':'P'+q)+'</b></span><span>Pts <b>&ndash;</b></span><span>Led <b>'+led+'</b></span></div>'+
+  var fcol=fcf?fcf(f):'var(--mut)';
+  var tcol=RT1?ptColor(Math.max(0,Math.min(1,(RT1.rating-25)/70))):null;
+  return '<div class="tt" data-tt="1" data-trk="'+esc(t)+'"><div class="fp" style="color:'+fcol+'">P'+f+'</div>'+svg(true,tcol)+'<h4>'+esc(t)+' <span style="color:var(--mut);font-size:11px">AS</span></h4><div class="ty">'+esc(ty)+' · ARCA</div>'+
+   '<div class="mini"><span>Start <b>'+(dq?'DNQ':'P'+q)+'</b></span><span>Pts <b>&ndash;</b></span><span>Rating <b>'+(RT1?Math.round(RT1.rating):'&ndash;')+'</b></span></div>'+
    '<div class="st">'+
     '<div><span>Qualifying position</span><b>'+(dq?'DNQ':'P'+q)+'</b></div>'+
     '<div><span>Qualifying lap</span><b>'+(ql?LAPT(ql):'–')+'</b></div>'+
@@ -3494,7 +3495,7 @@ function buildTabs(car,x,d,N,pOv,pRaces,paintCol){
   sched.forEach(function(t){
     var ri=-1; for(var k=0;k<N;k++){ if(D.races[k]&&D.races[k].track===t){ri=k;break;} }
     var ty=D.trackTypes[t];
-    if(ri<0&&D.allStar&&t===D.allStar.track){var asC=asTrackCard(car,N,function(f){return trkSvg(t,f?paintCol:'#5b626c',f,false,f?paintCol:'#5b626c');});if(asC){tr+=asC;return;}}
+    if(ri<0&&D.allStar&&t===D.allStar.track){var asC=asTrackCard(car,N,function(f,tc){return trkSvg(t,f?paintCol:'#5b626c',f,false,f?(tc||paintCol):'#5b626c');},fc);if(asC){tr+=asC;return;}}
     if(ri<0){ tr+='<div class="tt up">'+trkSvg(t,'#5b626c',false)+'<h4>'+esc(t)+'</h4><div class="ty">'+esc(ty)+' · upcoming</div></div>'; return; }
     var f=x.fin[ri], q=D.races[ri].qual&&D.races[ri].qual[car], ql=D.races[ri].qlap&&D.races[ri].qlap[car];
     var fl=f?'P'+f:(x.fre[ri]?'FREE':'DNS');
@@ -4218,7 +4219,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215071853',last=0,busy=false;
+  var B='20261215073845',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
