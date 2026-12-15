@@ -2245,12 +2245,12 @@ function badgeSheet(car){
   var old=document.getElementById('f1racesh'); if(old) old.remove();
   var el=document.createElement('div'); el.id='f1racesh';
   function item(img,top,sub,attr){return '<button type="button" class="bgi" '+attr+'>'+img+'<b>'+top+'</b><em>'+sub+'</em></button>';}
-  var h='<div class="bd"></div><div class="pn"><div class="ph"><b>Badges &middot; '+esc(nameOf(car))+'</b><button type="button" class="x" aria-label="Close">&times;</button></div><div class="bgn">Tap a badge to open it.</div>';
+  var h='<div class="bd"></div><div class="pn"><div class="ph"><b>Accolades &middot; '+esc(nameOf(car))+'</b><button type="button" class="x" aria-label="Close">&times;</button></div><div class="bgn">Tap an accolade to open it.</div>';
   if(wins.length){
     h+='<div class="bgh">Race wins <span>'+wins.length+'</span></div><div class="bgg">'+wins.map(function(i){var t=trackOf(i);return item(STKR[t]?'<img class="stk" src="'+STKR[t]+'" alt="'+esc(t)+' winner">':stkImg('win',t+' winner'),'Race '+(i+1),esc(f1D(dateOf(i))),'data-race="'+(i+1)+'"');}).join('')+'</div>';
   }
   if(ml.length){
-    h+='<div class="bgh">Most laps led &middot; accolade, not counted <span>'+ml.length+'</span></div><div class="bgg">'+ml.map(function(i){return item(stkImg('mll','Most laps led'),'Race '+(i+1)+' &middot; '+(D.races[i].ledN[car])+' laps',esc(trackOf(i)),'data-race="'+(i+1)+'"');}).join('')+'</div>';
+    h+='<div class="bgh">Most laps led <span>'+ml.length+'</span></div><div class="bgg">'+ml.map(function(i){return item(stkImg('mll','Most laps led'),'Race '+(i+1)+' &middot; '+(D.races[i].ledN[car])+' laps',esc(trackOf(i)),'data-race="'+(i+1)+'"');}).join('')+'</div>';
   }
   if(sg.length){
     h+='<div class="bgh">Stage wins <span>'+sg.length+'</span></div><div class="bgg">'+sg.map(function(x){return item(stgImg(x.k),STGT[x.k],'Race '+(x.i+1)+' &middot; '+esc(trackOf(x.i)),'data-race="'+(x.i+1)+'"');}).join('')+'</div>';
@@ -2280,7 +2280,7 @@ function badgeSheet(car){
   document.addEventListener('keydown',key);document.body.appendChild(el);
 }
 function pepStk(car){var P=D.paintWinners||{},o='';Object.keys(P).forEach(function(w){if(P[w]===car)o+=stkImg('paint','Paint scheme of the week','data-pw="'+w+'"');});return o;}
-function stkRow(car,wins){var h=winSticker(wins,car)+chalSticker(car)+asSticker(car),n=badgeCount(car);if(n)h+=window.PP_ON?'<button type="button" class="bgb" data-ppc="'+esc(car)+'">Badges &middot; '+n+'</button>':'<button type="button" class="bgb" data-bcb="'+esc(car)+'">Badges &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
+function stkRow(car,wins){var h=winSticker(wins,car)+chalSticker(car)+asSticker(car),n=badgeCount(car)+mllWinsOf(car).length;if(n)h+='<button type="button" class="bgb" data-bcb="'+esc(car)+'">Accolades &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
 function asCars(r){return Object.keys(r.fin).sort(function(a,b){return r.fin[a]-r.fin[b];});}
 function asMargin(r){var c=asCars(r),w=r.ft&&r.ft[r.winner],n=c[1]&&r.ft&&r.ft[c[1]];return w&&n?n-w:null;}
 function asGap(r,c){
@@ -4411,7 +4411,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215181805',last=0,busy=false;
+  var B='20261215182336',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
