@@ -170,7 +170,7 @@ main{padding:14px 12px}
 .n2 img.pl.s{width:12px;height:12px;border-radius:50%;flex:none;margin-right:5px}
 .dh .gt img.pl{width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;display:inline-block}
 .dh .gt{font-size:12px;color:#d6dae0;margin-top:3px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.dc .tags{gap:4px 14px;margin-top:8px}.dc .tags .tag{border:0;background:none;padding:0;font-size:13px;letter-spacing:.9px;color:rgba(255,255,255,.82)}.dh h2 .mest{border:0;background:none;color:rgba(255,255,255,.55);font-size:18px;line-height:1;padding:0 0 0 8px;margin:0;cursor:pointer;vertical-align:3px;font-family:inherit}.dh h2 .mest.on{color:#ffc83d}
 .tag{font-family:var(--hd);font-weight:700;letter-spacing:.8px;font-size:12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px;background:rgba(0,0,0,.28);text-transform:uppercase}
 .body{padding:4px 14px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -2122,7 +2122,7 @@ function badgeSheet(car){
   document.addEventListener('keydown',key);document.body.appendChild(el);
 }
 function pepStk(car){var P=D.paintWinners||{},o='';Object.keys(P).forEach(function(w){if(P[w]===car)o+=stkImg('paint','Paint scheme of the week','data-pw="'+w+'"');});return o;}
-function stkRow(car,wins){var h=winSticker(wins,car)+mllSticker(car)+stgSticker(car)+chalSticker(car)+asSticker(car)+pepStk(car),n=badgeCount(car);if(n)h+='<button type="button" class="bgb" data-bcb="'+esc(car)+'">Badges &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
+function stkRow(car,wins){var h=winSticker(wins,car),n=badgeCount(car);if(n)h+='<button type="button" class="bgb" data-bcb="'+esc(car)+'">Badges &middot; '+n+'</button>';return h?'<div class="stks">'+h+'</div>':'';}
 function asCars(r){return Object.keys(r.fin).sort(function(a,b){return r.fin[a]-r.fin[b];});}
 function asMargin(r){var c=asCars(r),w=r.ft&&r.ft[r.winner],n=c[1]&&r.ft&&r.ft[c[1]];return w&&n?n-w:null;}
 function asGap(r,c){
@@ -3137,9 +3137,9 @@ function detail(car){
     document.getElementById('sheet').innerHTML='<div class="dh" style="background:'+hdrBg(car,d,'55')+'"><button class="x" id="cx">&times;</button><div class="who">'+chip(car,'lg')+'<div><h2>'+esc(d.name)+'</h2><div class="gt">'+esc(d.tag)+'</div></div></div></div><div class="body"><div class="call" style="margin-top:14px">No starts yet this season.</div></div>';
     openSheet();return;
   }
-  var tags=[].concat(d.team?[teamFull(d.team)]:[]).concat(d.retired?['Done for the year']:[]).concat(Object.keys(D.paintWinners||{}).filter(function(w){return D.paintWinners[w]===car;}).map(function(w){return 'Paint scheme of the week \u00B7 Wk '+w;}));
+  var tags=[].concat(d.team?[teamFull(d.team)]:[]).concat(d.retired?['Done for the year']:[]);
   var ac_=accentOf(car,d),tl_=paintLum(ac_)>0.5?'#111':'#fff';
-  var h='<div class="dh dc" style="--ac:'+ac_+';background:'+hdrBg(car,d,'66')+'"><button class="x" id="cx" aria-label="Close">&times;</button><div class="rtab" style="background:'+(RAINBOW[car]?RAINBOW[car].replace('90deg','135deg'):ac_)+';color:'+(RAINBOW[car]?'#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)':tl_)+'"><b>#'+x.rank+'</b><span>Points<br>Rank</span></div><div class="who">'+chip(car,'lg')+'<div><h2>'+esc(d.name)+'</h2><div class="gt">'+platIco(d)+esc(d.tag)+'</div></div></div>'+stkRow(car,x.wins)+'<div class="tags">'+tags.map(function(t){var pm=/^Paint scheme of the week.*Wk (\d+)$/.exec(t);var isT=d.team&&t.indexOf(teamFull(d.team))===0;return '<span class="tag"'+(pm?' data-pw="'+pm[1]+'" style="cursor:pointer"':'')+'>'+(isT?mfrIco(d.team,'t'):'')+esc(t)+'</span>';}).join('')+'</div></div>';
+  var h='<div class="dh dc" style="--ac:'+ac_+';background:'+hdrBg(car,d,'66')+'"><button class="x" id="cx" aria-label="Close">&times;</button><div class="rtab" style="background:'+(RAINBOW[car]?RAINBOW[car].replace('90deg','135deg'):ac_)+';color:'+(RAINBOW[car]?'#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)':tl_)+'"><b>#'+x.rank+'</b><span>Points<br>Rank</span></div><div class="who">'+chip(car,'lg')+'<div><h2>'+esc(d.name)+'<button type="button" class="mest" id="mest" aria-label="This is me" title="This is me">&#9734;</button></h2><div class="gt">'+platIco(d)+esc(d.tag)+'</div></div></div><div class="tags">'+tags.map(function(t){var pm=/^Paint scheme of the week.*Wk (\d+)$/.exec(t);var isT=d.team&&t.indexOf(teamFull(d.team))===0;return '<span class="tag"'+(pm?' data-pw="'+pm[1]+'" style="cursor:pointer"':'')+'>'+(isT?mfrIco(d.team,'t'):'')+esc(t)+'</span>';}).join('')+'</div>'+stkRow(car,x.wins)+'</div>';
   var RK={};
   var bsl=(x.lapRank||[]).filter(function(q){return q>0;});
   var bsv=bsl.length?Math.min.apply(null,bsl):null;
@@ -3243,7 +3243,7 @@ function detail(car){
   }
   h+='</table><div style="font-size:11px;color:var(--mut);margin-top:6px">Yellow P1 with the flag is a win, green is a top 5, a yellow lap with the bolt is the fastest lap of the race. Time with * is estimated. Laps is laps run, race laps minus laps down. The AS row is the All-Star Race in an ARCA car, not part of points or the league stats.</div>';
   document.getElementById('sheet').innerHTML=hHead+buildTabs(car,x,d,N,pOv,h,paintCol);
-  (function(){var dh=document.querySelector('#sheet .dh');if(!dh)return;var box=document.createElement('div');box.className='meb';function paint(){var on=getMe()===car;box.innerHTML='<button type="button" class="mebt'+(on?' on':'')+'" id="mebt">'+(on?'\u2605 This is me':'\u2606 This is me')+'</button>';var b=box.querySelector('#mebt');b.onclick=function(){setMe(on?null:car);updateMe();updateMeTeam();paint();var mm=document.querySelector('#main');mm&&Array.prototype.forEach.call(mm.querySelectorAll('.isme'),function(e){e.classList.remove('isme');});var me=getMe();if(me){Array.prototype.forEach.call(mm.querySelectorAll('[data-car="'+me+'"]'),function(e){e.classList.add('isme');});var mt=byCar[me].team;if(mt)Array.prototype.forEach.call(mm.querySelectorAll('[data-team="'+mt+'"]'),function(e){e.classList.add('isme');});}};}paint();dh.appendChild(box);})();
+  (function(){var b=document.getElementById('mest');if(!b)return;function paint(){var on=getMe()===car;b.innerHTML=on?'\u2605':'\u2606';b.className='mest'+(on?' on':'');b.title=on?'This is me (tap to unset)':'This is me';}paint();b.onclick=function(e){e.stopPropagation();var on=getMe()===car;setMe(on?null:car);updateMe();updateMeTeam();paint();var mm=document.querySelector('#main');mm&&Array.prototype.forEach.call(mm.querySelectorAll('.isme'),function(e){e.classList.remove('isme');});var me=getMe();if(me){Array.prototype.forEach.call(mm.querySelectorAll('[data-car="'+me+'"]'),function(e){e.classList.add('isme');});var mt=byCar[me].team;if(mt)Array.prototype.forEach.call(mm.querySelectorAll('[data-team="'+mt+'"]'),function(e){e.classList.add('isme');});}};})();
   bindLB(car);bindTabs();
   openSheet();
 }
@@ -4181,7 +4181,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215063319',last=0,busy=false;
+  var B='20261215064022',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
