@@ -3058,7 +3058,7 @@ function teamAdv(S){
   h+='</tr>';
   S.forEach(function(t){
     var m=t.m;
-    h+='<tr data-team="'+esc(t.team)+'" style="cursor:pointer;border-top:1px solid rgba(128,128,128,.25);text-align:right"><td style="text-align:left;padding:6px 4px;font-weight:700">'+esc(t.team)+mfrIco(t.team,'tb')+'</td>'+
+    h+='<tr data-team="'+esc(t.team)+'" style="cursor:pointer;border-top:1px solid rgba(128,128,128,.25);text-align:right"><td style="text-align:left;padding:6px 4px;font-weight:700;font-size:12px;line-height:1.15;min-width:112px">'+esc(teamFull(t.team))+mfrIco(t.team,'tb')+'</td>'+
       '<td>'+m.pts+'</td><td>'+m.wins+'</td><td>'+f1(m.avgFin)+'</td><td>'+(m.best||'&ndash;')+'</td><td>'+m.t5+'</td><td>'+m.t10+'</td><td>'+m.sp+'</td><td>'+m.fl+'</td><td>'+f1(m.pace)+'</td><td>'+sg(m.gain)+'</td></tr>';
   });
   return h+'</table></div>';
@@ -3069,7 +3069,7 @@ function teamsTab(L){
   var S=T.slice().sort(function(p,q){return p.rank-q.rank;});
   var h=scrub()+'<div class="call"><b>Team points</b> add up the top three scorers from each team in every race, using the same scoring as the driver standings. A fourth or fifth driver only counts when they outscore a teammate. Retired drivers keep the points they already scored for their team. Drivers without a team are not counted. Tap a team for its full stats.</div>';
   S.forEach(function(t){
-    h+='<div class="lcard" style="border-left:5px solid '+teamAcc(t)+'"><div data-team="'+esc(t.team)+'" style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer"><div class="rk" style="width:24px">'+t.rank+'</div><div class="n1" style="font-size:26px;flex:1;display:flex;align-items:center;gap:10px">'+esc(t.team)+mfrIco(t.team,'tc')+'</div><div class="pt"><b>'+t.pts+'</b><span>'+t.wins+(t.wins===1?' win':' wins')+'</span></div></div>';
+    h+='<div class="lcard" style="border-left:5px solid '+teamAcc(t)+'"><div data-team="'+esc(t.team)+'" style="display:flex;align-items:center;gap:10px;margin-bottom:4px;cursor:pointer"><div class="rk" style="width:24px">'+t.rank+'</div><div class="n1" style="font-size:20px;flex:1;display:flex;align-items:center;gap:10px;white-space:normal;line-height:1.05"><span style="min-width:0">'+esc(teamFull(t.team))+'</span>'+mfrIco(t.team,'tc')+'</div><div class="pt"><b>'+t.pts+'</b><span>'+t.wins+(t.wins===1?' win':' wins')+'</span></div></div>';
     t.members.forEach(function(x){
       h+='<div class="lr" data-car="'+esc(x.car)+'"><div class="rk" style="font-size:15px;color:var(--mut)">'+x.rank+'</div>'+chip(x.car,'sm')+'<div><div class="n1">'+esc(x.d.name)+'</div><div class="n2 tgl"><span class="tg">'+esc(x.d.tag)+'</span>'+(x.d.team?'<span class="tm">'+esc(x.d.team)+'</span>':'')+(x.d.retired?' &middot; retired':'')+'</div></div><div class="v">'+x.tp+(x.tp!==x.pts?'<span style="display:block;font-size:10px;color:var(--mut)">of '+x.pts+'</span>':'')+'</div></div>';
     });
@@ -4679,7 +4679,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261215193124',last=0,busy=false;
+  var B='20261216083009',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
