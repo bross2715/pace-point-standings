@@ -213,6 +213,7 @@ td.r,th.r{text-align:right}
 .g .crk sup{font-size:12px;vertical-align:top;margin-left:1px}
 
 .hrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 0}
+.hrow.hrow4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.hrow4 .hg{padding-left:4px;padding-right:4px}
 .hg{background:linear-gradient(180deg,#14171c,#0f1115);border:1px solid var(--line);border-radius:12px;padding:10px 11px;cursor:pointer}
 .hg span{display:block;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
 .hg b{display:block;font-family:var(--hd);font-weight:800;font-size:34px;line-height:1.05;margin-top:2px}
@@ -3393,7 +3394,7 @@ function detail(car){
   var wr=x.best&&x.worst?x:null, F=Math.max(D.fieldSize,x.worst||1,2);
   function pos(v){return ((v-1)/(F-1)*100).toFixed(1);}
   var rng=wr?'<div class="rng" data-k="best"><div class="rt"><span>Finish range</span><b>P'+x.best+' <small>best</small> &nbsp; P'+x.worst+' <small>worst</small></b></div><div class="rl"><i class="rb" style="left:'+pos(x.best)+'%;width:'+Math.max(2,pos(x.worst)-pos(x.best))+'%;background:'+paintCol+'"></i>'+(x.avg!=null?'<i class="ra" style="left:'+pos(Math.min(Math.max(x.avg,1),F))+'%"></i>':'')+'</div><div class="rs"><span>P1</span><span>avg P'+(x.avg==null?'-':x.avg.toFixed(1))+'</span><span>P'+F+'</span></div></div>':'';
-  h+='<div class="hrow">'+hero(x.pts,'Points','rank')+hero(x.avg==null?'N/A':x.avg.toFixed(1),'Avg finish','avg')+hero(x.avgQ==null?'N/A':x.avgQ.toFixed(1),'Avg start','avgQ')+'</div>';
+  h+='<div class="hrow hrow4">'+hero(x.pts,'Points','rank')+hero(x.avg==null?'N/A':x.avg.toFixed(1),'Avg finish','avg')+hero(x.avgQ==null?'N/A':x.avgQ.toFixed(1),'Avg start','avgQ')+hero(x.avgStg==null?'N/A':x.avgStg.toFixed(1),'Avg stage','stg')+'</div>';
   var uncL=[];for(var _i=0;_i<N;_i++){if(x.ledFlag&&x.ledFlag[_i]&&(!x.ledN||x.ledN[_i]==null))uncL.push(trackOf(_i));}
   h+='<div class="sec">Results</div><div class="cstrip">'+chipS(x.wins,'Wins','wins')+chipS(x.t5,'Top 5','t5')+chipS(x.t10,'Top 10','t10')+chipS(x.poles,'Poles','poles')+chipS(x.sw,'Stage wins','sw')+chipS(x.fl,'Fast laps','fl')+'</div>'+(!LED_ON?'':'<div class="cstrip" style="margin-top:6px;grid-template-columns:repeat(2,1fr)">'+chipS(x.ledCounted||uncL.length?x.ledTot+(uncL.length?'+':''):'N/A','Laps led','led')+chipS(x.ledCounted?x.ledMost:'N/A','Most led','ledm')+'</div>'+'<div style="font-size:11px;color:var(--mut);margin:6px 4px 0">Laps led was carefully calculated by Grokbot. Mistakes are possible, but it is very accurate.'+(uncL.length?' Led laps at '+esc(uncL.join(', '))+', lap count not recorded yet.':'')+'</div>');
   h+='<div class="mini"><span data-k="starts"><b>'+x.starts+'</b> starts</span><span data-k="sp"><b>'+x.sp+'</b> stage pts</span><span data-k="free"><b>'+x.free+'</b> freebies</span></div>';
@@ -4682,7 +4683,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261228195800',last=0,busy=false;
+  var B='20261228203700',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -4725,6 +4726,32 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
   window.addEventListener('resize',sched);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sched);
   window.addEventListener('load',sched);sched();
+})();
+</script>
+<style>/* driver and team card alignment */
+.hg,.ovr .big{text-align:center}
+.att b{text-align:center}
+.body>.mini{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+</style>
+<script>/* shrink long names so they never run under the rank tab */
+(function(){
+  function fit(){
+    var s=document.getElementById('sheet');if(!s)return;
+    var tab=s.querySelector('.dh.dc .rtab');if(!tab)return;
+    var limit=tab.getBoundingClientRect().left+2;
+    [].forEach.call(s.querySelectorAll('.dh.dc .who h2, .dh.dc .who .gt'),function(el){
+      el.style.fontSize='';
+      var r=document.createRange();r.selectNodeContents(el);
+      var size=parseFloat(getComputedStyle(el).fontSize),min=el.tagName==='H2'?16:9;
+      while(size>min){
+        var b=r.getBoundingClientRect();
+        if(b.top>=tab.getBoundingClientRect().bottom||b.right<=limit)break;
+        size-=1;el.style.fontSize=size+'px';
+      }
+    });
+  }
+  function start(){var s=document.getElementById('sheet');if(!s)return;new MutationObserver(function(){requestAnimationFrame(fit);}).observe(s,{childList:true});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener('resize',fit);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 </body>
