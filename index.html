@@ -3306,35 +3306,6 @@ function asTrackCard(car,N,svg,fcf){
     '<div><span>Car</span><b>'+esc(r.series||'ARCA')+'</b></div>'+
    '</div></div>';
 }
-function asCardFor(car,x){
-  var r=asRes(); if(!r||r.fin[car]==null) return '';
-  var A=D.allStar, nf=Object.keys(r.fin).length, fin=r.fin[car], st0=r.qual[car], dq=(r.dnq||[]).indexOf(car)>=0;
-  var fs=[],ss=[],ps=[];
-  D.races.forEach(function(rc){ if(rc.fin&&rc.fin[car]!=null&&rc.field>1) fs.push((rc.field-rc.fin[car])/(rc.field-1)); if(rc.qual&&rc.qual[car]!=null&&rc.field>1) ss.push((rc.field-rc.qual[car])/(rc.field-1)); });
-  var avg=function(a){return a.length?a.reduce(function(p,q){return p+q;},0)/a.length:null;};
-  var fa=avg(fs), fp=(nf-fin)/(nf-1), verdict='', vc='var(--mut,#9aa3ad)';
-  if(fa!=null){var df=fp-fa; if(df>=0.1){verdict='Better in the ARCA car';vc='#2ecc71';} else if(df<=-0.1){verdict='Better in the Cup car';vc='#ff6b6b';} else verdict='About the same in both';}
-  var fl=null; Object.keys(r.lap||{}).forEach(function(c){if(r.lap[c]>0&&(!fl||r.lap[c]<r.lap[fl]))fl=c;});
-  var lapv=r.lap&&r.lap[car]>0?r.lap[car]:null, off=lapv&&fl?((lapv-r.lap[fl])/r.lap[fl]*100):null;
-  var led=(r.ledN||{})[car]||0, dnf=(r.dnf||[]).indexOf(car)>=0;
-  var RT0=asRate(), RTo=RT0&&RT0.by[car], RTn=RT0?RT0.n:0;
-  function row(l,v,sub){return '<div class="sr"><span>'+l+(sub?'<small>'+sub+'</small>':'')+'</span><i></i><b>'+v+'</b><em></em></div>';}
-  var seasonAvgFin=null; var ff=[]; D.races.forEach(function(rc){if(rc.fin&&rc.fin[car]!=null)ff.push(rc.fin[car]);}); seasonAvgFin=avg(ff);
-  var seasonAvgSt=null; var qq=[]; D.races.forEach(function(rc){if(rc.qual&&rc.qual[car]!=null)qq.push(rc.qual[car]);}); seasonAvgSt=avg(qq);
-  var isFl=(r.fl||[]).indexOf(car)>=0||car===fl;
-  function cs2(v,l){return '<div class="cs'+(+v?'':' z')+'"><b>'+v+'</b><span>'+l+'</span></div>';}
-  var totals='<div style="font-size:12px;color:var(--mut);margin:12px 2px 6px">ARCA car record, kept separate from the Cup car stats, league standings and Driver Rating.</div>'+
-    '<div class="cstrip">'+cs2(fin===1?1:0,'Win')+cs2(fin<=5?1:0,'Top 5')+cs2(fin<=10?1:0,'Top 10')+cs2(st0===1?1:0,'Pole')+cs2(isFl?1:0,'Fast lap')+cs2(led,'Laps led')+'</div>';
-  return '<div class="sec" data-as="1" style="cursor:pointer">All-Star Race &middot; ARCA car <small style="opacity:.6;font-weight:400">just for fun, not in stats</small></div><div class="srows" data-as="1" style="cursor:pointer">'+
-    row('Finish','P'+fin+(dnf?' DNF':''),seasonAvgFin!=null?'Cup avg P'+seasonAvgFin.toFixed(1):'')+
-    row('Started',dq?'DNQ, from the back':'P'+st0,seasonAvgSt!=null?'Cup avg P'+seasonAvgSt.toFixed(1):'')+
-    (lapv?row('Best lap',lapFmt(lapv),car===fl?'Fastest of the race':'+'+off.toFixed(2)+'% off fastest'):'')+
-    (RTo?row('Driver rating',RTo.rating.toFixed(1),ord(RTo.rank)+' of '+RTn+' in the All-Star'):'')+
-    (RTo&&RTo.speed?row('Speed rank',ord(RTo.speed),'best lap, of '+RTn):'')+
-    (r.ledN?row('Laps led',String(led),led?'of '+r.laps:''):'')+
-    (verdict?'<div class="sr" style="grid-template-columns:1fr"><span style="color:'+vc+';font-weight:700">'+verdict+'</span></div>':'')+
-    '</div>'+totals;
-}
 function detail(car){
   var N=ovw()?R:st.n;
   var L=C.standings(D,N), x=L.filter(function(y){return y.car===car;})[0], d=byCar[car];
@@ -3405,8 +3376,7 @@ function detail(car){
     if(!fs_.length||d.retired) return;
     var fm=x.form, lab=fm==='HOT'?'HOT':fm==='COOL'?'COOL':fm==='NEW'?'TOO EARLY':'STEADY', cls=fm==='HOT'?'hot':fm==='COOL'?'cool':fm==='NEW'?'':'steady';
     var ch=fs_.map(function(f,k){var q=f.F>1?(f.F-f.p)/(f.F-1):1;return '<div class="cs" style="opacity:'+(1-k*0.18).toFixed(2)+'"><b style="color:'+ptColor(q)+'">P'+f.p+'</b><span>'+esc(f.t)+'</span></div>';}).join('');
-    h+=asCardFor(car,x);
-  h+='<div class="sec">Form</div><div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><span data-formgo="1" style="cursor:pointer" class="form '+cls+'">'+(fm==='HOT'?'&#9650; ':fm==='COOL'?'&#9660; ':'')+lab+'</span><span style="font-size:12px;color:var(--mut)">Last '+fs_.length+' start'+(fs_.length>1?'s':'')+', most recent first. The most recent race counts most.</span></div><div class="cstrip" style="grid-template-columns:repeat('+fs_.length+',1fr)">'+ch+'</div>'+(fm==='NEW'?'<div style="font-size:11px;color:var(--mut);margin:6px 4px 0">Form needs at least '+D.form.min+' starts.</div>':'')+'<div data-formgo="1" style="font-size:12px;color:var(--mut);margin:8px 4px 0;cursor:pointer;text-decoration:underline">How form works, and everyone\'s form &rsaquo;</div>';
+    h+='<div class="sec">Form</div><div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><span data-formgo="1" style="cursor:pointer" class="form '+cls+'">'+(fm==='HOT'?'&#9650; ':fm==='COOL'?'&#9660; ':'')+lab+'</span><span style="font-size:12px;color:var(--mut)">Last '+fs_.length+' start'+(fs_.length>1?'s':'')+', most recent first. The most recent race counts most.</span></div><div class="cstrip" style="grid-template-columns:repeat('+fs_.length+',1fr)">'+ch+'</div>'+(fm==='NEW'?'<div style="font-size:11px;color:var(--mut);margin:6px 4px 0">Form needs at least '+D.form.min+' starts.</div>':'')+'<div data-formgo="1" style="font-size:12px;color:var(--mut);margin:8px 4px 0;cursor:pointer;text-decoration:underline">How form works, and everyone\'s form &rsaquo;</div>';
   })();
   h+='<div class="sec">Speed</div><div class="srows">'+
     srow('Off fastest',x.avgPct==null?'N/A':x.avgPct.toFixed(2)+'%','pct','avg gap to best lap')+
@@ -3441,12 +3411,11 @@ function detail(car){
   function rtime(k){var r=D.races[k];if(!x.fin[k]||!r.laps)return '&ndash;';var dn=(r.down&&r.down[car])||0;var dnf=r.dnf?r.dnf.indexOf(car)>=0:dn>0.1*r.laps;if(dnf)return 'DNF';return x.fullT&&x.fullT[k]>0?hms(x.fullT[k])+(x.fullEst[k]?'*':''):'&ndash;';}
   var pOv=h+'</div>'; h='<div class="sec">Race log</div><table><tr><th>Race</th><th>Track</th><th class="r">Start</th><th class="r">Stg</th><th class="r">Fin</th><th class="r">Lap</th><th class="r">Laps</th><th class="r">Time</th><th class="r">Pts</th></tr>';
   for(var k=N-1;k>=0;k--){
-    if(D.allStar&&k===D.allStar.after-1) h+=asLogRow(car,N);
     var f=x.fin[k];
     var qk=D.races[k].qual&&D.races[k].qual[car];
     h+='<tr><td>'+(k+1)+'</td><td style="white-space:nowrap">'+esc(trackOf(k))+'</td><td class="r">'+((D.races[k].dnq||[]).indexOf(car)>=0?'DNQ':(qk?'P'+qk:'&ndash;'))+'</td><td class="r">'+(x.stp[k][0]||x.stp[k][1]?(x.stp[k][0]||'-')+'/'+(x.stp[k][1]||'-'):'&ndash;')+'</td><td class="r" style="white-space:nowrap">'+finCell(k,f)+'</td><td class="r">'+lapCell(k)+'</td><td class="r">'+rlaps(k)+(x.ledN&&x.ledN[k]>0?'<small style="display:block;color:#ffc61a;font-size:10px;line-height:11px">led '+x.ledN[k]+'</small>':(x.ledFlag&&x.ledFlag[k]?'<small style="display:block;color:#ffc61a;font-size:10px;line-height:11px">led</small>':''))+'</td><td class="r">'+rtime(k)+'</td><td class="r">'+x.r[k]+'</td></tr>';
   }
-  h+='</table><div style="font-size:11px;color:var(--mut);margin-top:6px">Yellow P1 with the flag is a win, green is a top 5, a yellow lap with the bolt is the fastest lap of the race. Time with * is estimated. Laps is laps run, race laps minus laps down. The AS row is the All-Star Race in an ARCA car, not part of points or the league stats.</div>';
+  h+='</table><div style="font-size:11px;color:var(--mut);margin-top:6px">Yellow P1 with the flag is a win, green is a top 5, a yellow lap with the bolt is the fastest lap of the race. Time with * is estimated. Laps is laps run, race laps minus laps down.</div>';
   document.getElementById('sheet').innerHTML=hHead+buildTabs(car,x,d,N,pOv,h,paintCol);
   (function(){var b=document.getElementById('mest');if(!b)return;function paint(){var on=getMe()===car;b.innerHTML=on?'\u2605':'\u2606';b.className='mest'+(on?' on':'');b.title=on?'This is me (tap to unset)':'This is me';}paint();b.onclick=function(e){e.stopPropagation();var on=getMe()===car;setMe(on?null:car);updateMe();updateMeTeam();paint();var mm=document.querySelector('#main');mm&&Array.prototype.forEach.call(mm.querySelectorAll('.isme'),function(e){e.classList.remove('isme');});var me=getMe();if(me){Array.prototype.forEach.call(mm.querySelectorAll('[data-car="'+me+'"]'),function(e){e.classList.add('isme');});var mt=byCar[me].team;if(mt)Array.prototype.forEach.call(mm.querySelectorAll('[data-team="'+mt+'"]'),function(e){e.classList.add('isme');});}};})();
   bindLB(car);bindTabs();
@@ -3659,12 +3628,11 @@ function buildTabs(car,x,d,N,pOv,pRaces,paintCol){
   // TRACKS tab
   var tr='<div class="sec">Every track</div><div class="tgrid">';
   D.races.forEach(function(r,k){}); 
-  var sched=Object.keys(D.trackTypes||{});
+  var sched=Object.keys(D.trackTypes||{}).filter(function(t){return !(D.allStar&&t===D.allStar.track);});
   var seen={};
   sched.forEach(function(t){
     var ri=-1; for(var k=0;k<N;k++){ if(D.races[k]&&D.races[k].track===t){ri=k;break;} }
     var ty=D.trackTypes[t];
-    if(ri<0&&D.allStar&&t===D.allStar.track){var asC=asTrackCard(car,N,function(f,tc){return trkSvg(t,f?paintCol:'#5b626c',f,false,f?(tc||paintCol):'#5b626c');},fc);if(asC){tr+=asC;return;}}
     if(ri<0){ tr+='<div class="tt up">'+trkSvg(t,'#5b626c',false)+'<h4>'+esc(t)+'</h4><div class="ty">'+esc(ty)+' · upcoming</div></div>'; return; }
     var f=x.fin[ri], q=D.races[ri].qual&&D.races[ri].qual[car], ql=D.races[ri].qlap&&D.races[ri].qlap[car];
     var fl=f?'P'+f:(x.fre[ri]?'FREE':'DNS');
@@ -3698,7 +3666,7 @@ function buildTabs(car,x,d,N,pOv,pRaces,paintCol){
     o.n++;o.fin+=x.fin[k];if(D.races[k].qual&&D.races[k].qual[car]){o.q+=D.races[k].qual[car];o.qn++;}
     if(x.fin[k]===1)o.w++;if(x.fin[k]<=5)o.t5++;if(x.fin[k]<=10)o.t10++;o.pts+=x.r[k];o.best=Math.min(o.best,x.fin[k]);o.tracks.push(t);}
   var ty='<div class="sec">By track type</div>';
-  var byType={};Object.keys(D.trackTypes||{}).forEach(function(t){(byType[D.trackTypes[t]]=byType[D.trackTypes[t]]||[]).push(t);});
+  var byType={};Object.keys(D.trackTypes||{}).filter(function(t){return !(D.allStar&&t===D.allStar.track);}).forEach(function(t){(byType[D.trackTypes[t]]=byType[D.trackTypes[t]]||[]).push(t);});
   var order=(typeof TT_ORDER!=='undefined'?TT_ORDER:[]).filter(function(k){return byType[k];}).concat(Object.keys(byType).filter(function(k){return (typeof TT_ORDER==='undefined'||TT_ORDER.indexOf(k)<0);}));
   order.forEach(function(k){
     var o=types[k], list=byType[k];
@@ -3713,7 +3681,6 @@ function buildTabs(car,x,d,N,pOv,pRaces,paintCol){
     list.forEach(function(t){
       var ri=-1;for(var q=0;q<N;q++){if(D.races[q]&&D.races[q].track===t){ri=q;break;}}
       var res='Upcoming';
-      if(ri<0&&D.allStar&&t===D.allStar.track){var ao=asRunOf(car,N);if(ao){res=ao.ran?'P'+ao.r.fin[car]+' \u00B7 start '+((ao.r.dnq||[]).indexOf(car)>=0?'DNQ':'P'+ao.r.qual[car])+' \u00B7 ARCA':'ARCA \u00B7 did not run';ri=-2;}}
       if(ri>=0){var f=x.fin[ri],qq=D.races[ri].qual&&D.races[ri].qual[car];res=(f?'P'+f:(x.fre[ri]?'FREE':'DNS'))+(qq?' · start P'+qq:'')+' · '+x.r[ri]+' pts';}
       h+='<div class="tyt" data-goto="'+esc(t)+'">'+trkSvg(t,paintCol,ri>=0,false).replace('<svg ','<svg class="th" ')+'<div><b>'+esc(t)+'</b><span>'+(TLEN[t]?TLEN[t]+' mi':'')+(ri>=0?' · R'+(ri+1):'')+'</span></div><em>'+res+'</em></div>';
     });
@@ -4683,7 +4650,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261228203700',last=0,busy=false;
+  var B='20261229044545',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -4731,6 +4698,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <style>/* driver and team card alignment */
 .hg,.ovr .big{text-align:center}
 .att b{text-align:center}
+.srows[data-as] .sr i{visibility:hidden}
 .body>.mini{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
 </style>
 <script>/* shrink long names so they never run under the rank tab */
