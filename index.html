@@ -686,8 +686,7 @@ nav{overflow:visible}nav button[data-t]{display:none!important}#menubtn{display:
 .tyh{scroll-margin-top:12px}.tys{margin-bottom:8px}.tyx{display:flex;justify-content:space-around;margin-top:6px;font-size:11px;color:var(--mut)}.tyx b{color:#fff}
 .h2h{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px}.h2r{display:grid;grid-template-columns:auto 84px 1fr 42px;gap:8px;align-items:center;padding:6px 0}.h2r .nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h2r b{font-family:var(--hd);text-align:right;color:#fff}.h2n{font-size:11px;color:var(--mut);margin:6px 2px 0}
 .msg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ms{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;opacity:.4}.ms.on{opacity:1;border-color:#5a4a12}.ms b{display:block;font-family:var(--hd);color:#fff;font-size:14px}.ms.on b{color:#ffc61a}.ms span{font-size:10px;color:var(--mut)}
-.tyrow{cursor:default}
-#ctabs button{position:relative}#ctabs button.new:after{content:"";position:absolute;top:7px;right:4px;width:8px;height:8px;border-radius:50%;background:#ffc61a;box-shadow:0 0 6px #ffc61a}.tylist{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.tyrow.open .tylist{display:block;animation:tpIn .25s ease both}.tyrow h4:after{content:'▾';color:var(--mut);margin-left:8px}.tyrow.open h4:after{content:'▴'}
+.tyrow{cursor:default}.tylist{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.tyrow.open .tylist{display:block;animation:tpIn .25s ease both}.tyrow h4:after{content:'▾';color:var(--mut);margin-left:8px}.tyrow.open h4:after{content:'▴'}
 .tyt{display:flex;align-items:center;gap:10px;padding:5px 4px;border-radius:8px}.tyt:active{background:rgba(255,255,255,.07)}.tyt svg.th{width:64px;height:38px;flex:none}.tyt b{display:block;color:#fff;font-family:var(--hd);letter-spacing:.8px;text-transform:uppercase;font-size:13px}.tyt span{font-size:10px;color:var(--mut)}.tyt em{margin-left:auto;font-style:normal;font-size:11px;color:#fff;text-align:right}
 .rban{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .rb-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -2553,6 +2552,26 @@ function formTab(L){
   h+='<div class="call" style="margin-top:12px;font-size:12px;color:var(--mut)">Bars run 0 to 100. The two thin marks on each bar are the COOL line ('+Math.round(D.form.cool*100)+') and the HOT line ('+Math.round(D.form.hot*100)+'). Finishes under each name run from most recent to oldest, shown as finish / field size.</div>';
   return h;
 }
+function bubbleWatch(L){
+  var cut=D.scoring.cutline, start=((D.scheduleBlocks||[]).filter(function(b){return /chase/i.test(b.name);})[0]||{}).from;
+  if(!start||st.n>=start||L.length<=cut) return '';
+  var left=start-1-st.n;
+  function info(x){
+    var f=x.fin.filter(function(p){return p>0;}), t='Holding';
+    if(f.length>=4){var d=(f[f.length-4]+f[f.length-3]-f[f.length-2]-f[f.length-1])/2; var before=(f[f.length-4]+f[f.length-3])/2, four=f.slice(-3); t=d>=3?'Heating up':(d<=-3&&f[f.length-1]-before>1)?'Sliding':(Math.max.apply(null,four)-Math.min.apply(null,four)>=6)?'Up and down':'Holding';}
+    return {x:x,t:t,last:f.slice(-3).reverse()};
+  }
+  var inside=L.slice(cut-3,cut).map(info), out=L.slice(cut).filter(function(x){return !x.d.retired;}).slice(0,3).map(info);
+  if(!out.length) return '';
+  var lastIn=L[cut-1], first=out[0].x, gap=lastIn.pts-first.pts;
+  function nm(o){return esc(dispName(o.x.d));}
+  var hot=out.filter(function(o){return o.t==='Heating up';}), slide=inside.filter(function(o){return o.t==='Sliding';});
+  var lead=esc(dispName(lastIn.d))+(gap>0?' holds the last spot by '+gap+(gap===1?' point':' points')+' over ':' is tied for the last spot with ')+esc(dispName(first.d))+', with '+(left>0?left+(left===1?' race':' races')+' left before the Chase field locks.':'the Chase field about to lock.');
+  if(hot.length) lead+=' '+hot.map(nm).join(' and ')+(hot.length>1?' are':' is')+' heating up'+(slide.length===3?', and all three drivers on the bubble are sliding.':slide.length?', while '+slide.map(nm).join(' and ')+(slide.length>1?' are':' is')+' sliding.':'.');
+  function row(o){var g=o.x.rank<=cut?o.x.pts-first.pts:o.x.pts-lastIn.pts, c=o.t==='Heating up'?'#ff6a3d':o.t==='Sliding'?'#6cb4ff':'#aab0b8';
+    return '<div class="bwr" data-car="'+esc(o.x.car)+'"><i>'+o.x.rank+'</i>'+chip(o.x.car,'sm')+'<div class="nm"><b>'+nm(o)+'</b><span>Last '+o.last.length+': '+o.last.map(function(p){return 'P'+p;}).join(' · ')+'</span></div><div class="tr" style="color:'+c+'">'+o.t+'</div><div class="gp2" style="color:'+(g>0?'#22d36b':g<0?'#ff5a5a':'#ffc61a')+'">'+(g>0?'+'+g:g)+'</div></div>';}
+  return '<div class="bubw"><div class="sec">Bubble watch</div><div class="call bwl">'+lead+'</div><div class="bwh">On the bubble<span>cushion</span></div>'+inside.map(row).join('')+'<div class="bwh o">Looking in<span>behind</span></div>'+out.map(row).join('')+'<div class="bwn">Latest finish listed first. Trend is based on recent finishes.</div></div>';
+}
 function chase(L){
   var cut=D.scoring.cutline, h=scrub();
   var TC=tourney(), EARN=TC&&TC.champ&&st.n>=TC.rounds[3].race?TC.earn:{};
@@ -2561,6 +2580,7 @@ function chase(L){
   var field=L.slice(0,cut), rest=L.slice(cut);
   if(rest.length){var li=field[cut-1], fo=rest[0], gp=li.pts-fo.pts;
     h+='<div class="bub2"><div class="bc2" data-car="'+esc(li.car)+'">'+chip(li.car,'sm')+'<div class="bq2"><small>LAST IN &middot; P'+li.rank+'</small><b>'+esc(dispName(li.d))+'</b><span>'+li.pts+' pts</span></div></div><div class="bg2">'+(gp>0?gp+' pts':'TIED')+'<small>BETWEEN</small></div><div class="bc2 r" data-car="'+esc(fo.car)+'"><div class="bq2"><small>FIRST OUT &middot; P'+fo.rank+'</small><b>'+esc(dispName(fo.d))+'</b><span>'+fo.pts+' pts</span></div>'+chip(fo.car,'sm')+'</div></div>';}
+  h+=bubbleWatch(L);
   function crow(x){
     var near=Math.abs(x.toCut)<=10&&x.rank!==cut;
     var cls=x.toCut<0?'neg':(near?'near':'');
@@ -3745,15 +3765,12 @@ function buildTabs(car,x,d,N,pOv,pRaces,paintCol){
   var bar='<div class="tabs" id="ctabs"><button class="on" data-t="ov">Overview</button><button data-t="tk">Tracks</button><button data-t="rc">Races</button><button data-t="rd">Records</button></div>';
   return bar+'<div class="tpn on" data-p="ov">'+pOv+'</div><div class="tpn" data-p="tk">'+tr+'</div><div class="tpn" data-p="rc">'+pRaces+'</div><div class="tpn" data-p="rd">'+rc+'</div>';
 }
-var SEEN={};
-function paceSeen(b){var k=b.getAttribute('data-t');if(!b.classList.contains('new'))return;b.classList.remove('new');SEEN[k]=1;try{localStorage.setItem('pace_new1_'+k,'1');}catch(e){}}
 function bindTabs(){
   var tb=document.getElementById('ctabs'); if(!tb) return;
-  ['tk','rd'].forEach(function(k){var s=SEEN[k];try{s=s||localStorage.getItem('pace_new1_'+k);}catch(e){}var b=tb.querySelector('[data-t="'+k+'"]');if(b&&!s&&!b.classList.contains('on'))b.classList.add('new');});
   Array.prototype.forEach.call(tb.querySelectorAll('button'),function(b){b.addEventListener('click',function(){
     Array.prototype.forEach.call(tb.querySelectorAll('button'),function(z){z.classList.toggle('on',z===b);});
     Array.prototype.forEach.call(document.querySelectorAll('#sheet .tpn'),function(p){p.classList.toggle('on',p.getAttribute('data-p')===b.getAttribute('data-t'));});
-    paceSeen(b);LASTTAB=b.getAttribute('data-t');Array.prototype.forEach.call(document.querySelectorAll('#sheet .tt.open'),function(o){o.classList.remove('open');});document.getElementById('sheet').scrollTop=0;
+    LASTTAB=b.getAttribute('data-t');Array.prototype.forEach.call(document.querySelectorAll('#sheet .tt.open'),function(o){o.classList.remove('open');});document.getElementById('sheet').scrollTop=0;
   });});
   Array.prototype.forEach.call(document.querySelectorAll('#sheet .tyb[data-tyj]'),function(e){e.addEventListener('click',function(){var t=document.getElementById('tyh'+e.getAttribute('data-tyj'));if(t)t.scrollIntoView({block:'start',behavior:'smooth'});});});
   Array.prototype.forEach.call(document.querySelectorAll('#sheet .tt[data-tt]'),function(t){
@@ -4683,7 +4700,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
 <script>
 /* auto-update: compares this page's build stamp to version.json and reloads when a newer build is live */
 (function(){
-  var B='20261229061440',last=0,busy=false;
+  var B='20261229062422',last=0,busy=false;
   function chk(){
     var n=Date.now();if(busy||n-last<20000)return;last=n;busy=true;
     fetch('version.json?t='+n,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
@@ -4755,5 +4772,54 @@ document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+ <style>.bubw{margin-bottom:14px}.bwl{font-size:14px;line-height:1.45}.bwh{display:flex;justify-content:space-between;font-family:var(--hd);font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:12px;color:#ffc61a;margin:10px 2px 4px}.bwh.o{color:#ff5a5a}.bwh span{color:var(--mut);font-weight:600}
+.bwr{display:grid;grid-template-columns:20px auto 1fr auto 38px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 8px;margin-bottom:5px}.bwr i{font-style:normal;font-family:var(--hd);font-weight:800;color:var(--mut)}.bwr .nm{min-width:0}.bwr .nm b{display:block;color:#fff;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bwr .nm span{display:block;font-size:11px;color:var(--mut)}.bwr .tr{font-family:var(--hd);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.6px;text-align:right}.bwr .gp2{font-family:var(--hd);font-weight:800;font-size:17px;text-align:right}.bwn{font-size:11px;color:var(--mut);margin:4px 2px 0}</style><style>.nwh{position:relative}u.nwd{display:block;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ffc61a;box-shadow:0 0 6px #ffc61a;pointer-events:none;text-decoration:none}.sec u.nwd{display:inline-block;position:static;margin-left:8px;vertical-align:middle}</style>
+<script>/* yellow "new" dots: each one stays until tapped, remembered on this device */
+(function(){
+  var seen={};
+  function has(id){if(seen[id])return true;try{return !!localStorage.getItem('pace_new_1228_'+id);}catch(e){return false;}}
+  function mark(id){seen[id]=1;try{localStorage.setItem('pace_new_1228_'+id,'1');}catch(e){}}
+  function all(q){return Array.prototype.slice.call(document.querySelectorAll(q));}
+  function sec(t){return all('#sheet .sec').filter(function(s){return s.textContent.trim().indexOf(t)===0;});}
+  /* RULE: every update that adds or changes something people can see gets a dot.
+     Add a line below with a new id (never reuse one). Race results dot themselves from the race count.
+     Each line: id, where the dot sits, and whether tapping the block under it also counts. */
+  var RN=0;try{RN=JSON.parse(document.getElementById('pace-data').textContent).races.length;}catch(e){}
+  var NEW=[
+    ['menu',function(){return all('#menubtn');}],
+    ['results'+RN,function(){return all('#tabs button[data-t="results"],.drwl button[data-mg="results"]');}],
+    ['race'+RN,function(){return all('.f1rc[data-f1rc="'+RN+'"]');}],
+    ['avgstage',function(){return all('#sheet .hg[data-k="stg"]');}],
+    ['tracks',function(){return all('#ctabs button[data-t="tk"]');}],
+    ['types',function(){return sec('Track type rankings');},true],
+    ['rock',function(){return all('#sheet .tt').filter(function(t){var n=t.querySelector('h4');return n&&n.textContent.trim()==='The Rock';});}],
+    ['records',function(){return all('#ctabs button[data-t="rd"]');}],
+    ['bests',function(){return sec('Personal bests');},true],
+    ['h2h',function(){return sec('Head to head');},true],
+    ['miles',function(){return sec('Milestones');},true],
+    ['chasetab'+RN,function(){return all('#tabs button[data-t="chase"],.drwl button[data-mg="chase"]');}],
+    ['bubble'+RN,function(){return all('.bubw>.sec');},true]
+  ];
+  function paint(){
+    NEW.forEach(function(n){
+      var done=has(n[0]);
+      n[1]().forEach(function(el){
+        var d=el.querySelector(':scope>u.nwd');
+        el.setAttribute('data-nw',n[0]);
+        if(n[2]&&el.nextElementSibling)el.nextElementSibling.setAttribute('data-nw',n[0]);
+        if(done){if(d){d.remove();el.classList.remove('nwh');}return;}
+        if(!d){el.classList.add('nwh');d=document.createElement('u');d.className='nwd';d.setAttribute('aria-label','New');el.appendChild(d);}
+      });
+    });
+  }
+  var due=false;
+  function later(){if(due)return;due=true;setTimeout(function(){due=false;paint();},60);}
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('[data-nw]'); if(!el)return;
+    mark(el.getAttribute('data-nw')); later();
+  },true);
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  later();
+})();</script>
 </body>
 </html>
